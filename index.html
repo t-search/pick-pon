@@ -565,6 +565,17 @@
   .rosterList button:disabled { opacity: 0.4; }
   .rosterList button.del { color: var(--warn); }
   .appVer { text-align: center; margin: 18px 0 4px; font-size: 11px; color: var(--sub); letter-spacing: .04em; } /* 版番号：直すたびに更新（同じ日は b, c…） */
+  /* イベントの確定 */
+  #fixBox { margin-top: 16px; }
+  #fixBox[hidden], #fixedRow[hidden] { display: none; }
+  #btnFix { width: 100%; }
+  #fixedRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .fixedAt { font-weight: 700; color: var(--text); }
+  /* 確定したイベントでは、変更する操作を止める（見るだけ） */
+  body.evFixed #btnAllOn, body.evFixed #btnAllOff, body.evFixed #btnGuest, body.evFixed #guestPanel, body.evFixed #btnNext,
+  body.evFixed #btnFeeAllOn, body.evFixed #btnFeeAllOff, body.evFixed #btnFeeAdd, body.evFixed #feeAddPanel,
+  body.evFixed #pastList .del, body.evFixed #btnDecide, body.evFixed #btnSave, body.evFixed #btnRedo, body.evFixed #groupBox .mark, body.evFixed #homeMsg, body.evFixed #viewFee .hint { display: none !important; }
+  body.evFixed #memberList, body.evFixed #feeList, body.evFixed #groupBox { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -583,7 +594,7 @@
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="hint dataHint">保存したファイルで、データの復元や機種変更ができます</div>
-    <div class="appVer">ver 2026.12.05b</div>
+    <div class="appVer">ver 2026.12.06</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -660,6 +671,10 @@
       <button id="btnResults" class="primary" type="button">抽選結果一覧</button>
     </div>
     <button id="btnFee" class="primary" type="button">会計確認</button>
+    <div id="fixBox" hidden>
+      <button id="btnFix" class="secondary" type="button">イベントを確定</button>
+      <div id="fixedRow" hidden><span id="fixedAt" class="fixedAt"></span><button id="btnUnfix" class="link" type="button">確定を解除</button></div>
+    </div>
   </section>
 
   <!-- グループの編集（名簿） -->
@@ -843,7 +858,10 @@
   //            draw = { sizes: [組ごとの人数], ids: [参加者（人）の id], picked: [[id, 組の番号(0始まり)], ...] 引いた順, names: { id: 抽選したときの名前 } }
   //            （name / date は空でもよい）
   // cur:       いま開いているイベントの id。null なら一覧の画面
-  var data = { v: DATA_VERSION, people: [], groups: [], events: [], cur: null, nextId: 1 };
+  // event.fixed: 確定したときの写し { at: 確定した日, group: { id, name, members: [人の id] }, people: { id: { name, f } } } or null
+  //              確定したイベントは、この写しだけで表示する（あとでグループやメンバーを変えても記録は変わらない）
+  // gone:     メンバー一覧から削除した人（イベントの記録に名前を残すためだけに取っておく。一覧・グループには出ない）
+  var data = { v: DATA_VERSION, people: [], groups: [], events: [], cur: null, nextId: 1, gone: [] };
   var editId = null;       // 編集中のグループ（保存しない）
   var editMemberId = null; // 編集中のメンバー（保存しない）
   var draft = null;        // 「＋ グループを追加」で開いた、まだ何も入力されていないグループ（保存しない）
@@ -883,8 +901,11 @@
     for (var i = 0; i < g.members.length; i++) if (g.members[i].pid === id) return g.members[i];
     return null;
   }
+  var snapPeople = null; // 確定したイベントを表示している間だけ、そのときの写し（名前など）
   function person(id) {
+    if (snapPeople && snapPeople[id]) return snapPeople[id];
     for (var i = 0; i < data.people.length; i++) if (data.people[i].id === id) return data.people[i];
+    for (var j = 0; j < (data.gone || []).length; j++) if (data.gone[j].id === id) return data.gone[j]; // 削除した人（記録用）
     return null;
   }
   function personByName(name) {
@@ -985,6 +1006,16 @@
       if (id > max) max = id;
       data.people.push({ id: id, name: p.name, f: p.f === true, org: str(p.org), birth: isDate(p.birth) ? p.birth : '', contact: str(p.contact), memo: str(p.memo) });
     });
+    // 削除した人（イベントの記録用）。同じ名前の人が今のメンバーにいてもよい
+    data.gone = [];
+    var goneId = {};
+    (Array.isArray(d.gone) ? d.gone : []).forEach(function (p) {
+      var id = p ? Number(p.id) : 0;
+      if (!p || typeof p.name !== 'string' || !p.name || !(id > 0) || id !== Math.floor(id) || seenId[id] || goneId[id]) return;
+      goneId[id] = true;
+      if (id > max) max = id;
+      data.gone.push({ id: id, name: p.name, f: p.f === true, org: str(p.org), birth: isDate(p.birth) ? p.birth : '', contact: str(p.contact), memo: str(p.memo) });
+    });
     (Array.isArray(d.groups) ? d.groups : []).forEach(function (g) {
       if (!g || typeof g !== 'object') return;
       var members = [], inGroup = {};
@@ -1069,13 +1100,25 @@
   }
 
   // v9 のイベントの一覧を読む（おかしなものは直すか捨てる）
+  // 確定の写しを確かめる（おかしければ null）
+  function readFixed(f) {
+    if (!f || typeof f !== 'object' || !f.group || !f.people || typeof f.people !== 'object') return null;
+    var people = {};
+    Object.keys(f.people).forEach(function (k) {
+      var p = f.people[k], id = Number(k);
+      if (id && p && typeof p.name === 'string' && p.name) people[id] = { id: id, name: p.name, f: p.f === true };
+    });
+    var members = (Array.isArray(f.group.members) ? f.group.members : []).filter(function (id) { return typeof id === 'number' && people[id]; });
+    return { at: isDate(f.at) ? f.at : today(), group: { id: Number(f.group.id) || 0, name: str(f.group.name), members: members }, people: people };
+  }
   function readEvents(d) {
     var seen = {}, max = 0, todo = [];
     (Array.isArray(d.events) ? d.events : []).forEach(function (x) {
       if (!x || typeof x !== 'object') return;
-      var g = groupById(Number(x.groupId)), ids = [], has = {};
+      var g = groupById(Number(x.groupId)), ids = [], has = {}, fx = readFixed(x.fixed);
+      var known = function (id) { return !!(person(id) || (fx && fx.people[id])); }; // 確定したイベントは、写しにいる人も有効
       (Array.isArray(x.ids) ? x.ids : []).forEach(function (id) {
-        if (typeof id === 'number' && !has[id] && person(id)) { has[id] = true; ids.push(id); }
+        if (typeof id === 'number' && !has[id] && known(id)) { has[id] = true; ids.push(id); }
       });
       var e = {
         id: Number(x.id) || 0, name: str(x.name), date: isDate(x.date) ? x.date : '',
@@ -1084,12 +1127,13 @@
         draws: numberDraws(readDraws(x), x), decidedId: typeof x.decidedId === 'number' ? x.decidedId : null,
         lastNo: Math.max(Number(x.lastNo) || 0, 0),
         fee1: money(x.fee1), fee2: money(x.fee2), pay: readPay(x.pay),
-        feeOnly: (Array.isArray(x.feeOnly) ? x.feeOnly : []).filter(function (id, i, a) { return typeof id === 'number' && person(id) && a.indexOf(id) === i; }),
+        feeOnly: (Array.isArray(x.feeOnly) ? x.feeOnly : []).filter(function (id, i, a) { return typeof id === 'number' && known(id) && a.indexOf(id) === i; }),
         feeOff: (Array.isArray(x.feeOff) ? x.feeOff : []).filter(function (id, i, a) { return typeof id === 'number' && a.indexOf(id) === i; }),
         order: x.order === true,
         quick: x.quick === true,
         typed: (Array.isArray(x.typed) ? x.typed : []).filter(function (id) { return typeof id === 'number'; }), // このイベントで名前を入力して登録した人 // トップのマークから始めた抽選（イベントにしない）
-        extra: (Array.isArray(x.extra) ? x.extra : []).filter(function (id, i, a) { return typeof id === 'number' && person(id) && a.indexOf(id) === i; }),
+        extra: (Array.isArray(x.extra) ? x.extra : []).filter(function (id, i, a) { return typeof id === 'number' && known(id) && a.indexOf(id) === i; }),
+        fixed: fx,
         sizes: Array.isArray(x.sizes) ? x.sizes.map(function (v) { return typeof v === 'number' && v >= 1 && v === Math.floor(v) ? v : 0; }) : null
       };
       if (e.id > 0 && e.id === Math.floor(e.id) && !seen[e.id]) { seen[e.id] = true; if (e.id > max) max = e.id; }
@@ -1535,7 +1579,10 @@
   // 「登録メンバー」（グループなしで、登録メンバー全員から選ぶ）
   var ALL_ID = -1;
   function allGroup() { return { id: ALL_ID, name: '登録メンバー', members: data.people.map(function (p) { return { pid: p.id }; }) }; }
-  function groupOfEvent(e) { return e.all ? allGroup() : groupById(e.groupId); }
+  function groupOfEvent(e) {
+    if (e.fixed) return { id: e.fixed.group.id, name: e.fixed.group.name, members: e.fixed.group.members.map(function (pid) { return { pid: pid }; }) }; // 確定したときのグループ
+    return e.all ? allGroup() : groupById(e.groupId);
+  }
   function curGroup() { var e = ev(); return e ? groupOfEvent(e) : null; }
 
   // 画面の上に小さく出す行。例: '2026年10月27日(火) 10月コンペ ／ グループ1'
@@ -1612,7 +1659,7 @@
       var mt = document.createElement('span'); mt.className = 'mt'; mt.textContent = trim(e.name) || 'イベント名未入力';
       var ms = document.createElement('span'); ms.className = 'ms';
       var grp = eventGroupLabel(e);
-      ms.textContent = (grp ? [grp, eventCount(e) + '人'] : []).concat([eventStatus(e)]).join(' ・ ');
+      ms.textContent = (grp ? [grp, eventCount(e) + '人'] : []).concat([eventStatus(e)]).concat(e.fixed ? ['確定'] : []).join(' ・ ');
       who.appendChild(mt); who.appendChild(ms);
       // イベント名をタップすると開く
       who.setAttribute('role', 'button'); who.setAttribute('tabindex', '0');
@@ -1809,16 +1856,46 @@
   }
 
   // メンバーを消す（入っているグループと、まだ抽選していないイベントの参加者からも外す）
+  // メンバーを消す（メンバー一覧・すべてのグループ・イベントの参加者から）
+  // メンバー一覧とすべてのグループからは消すが、イベントの記録（参加者・会計）には名前を残す
+  function removePerson(m) {
+    data.groups.forEach(function (g) { g.members = g.members.filter(function (x) { return x.pid !== m.id; }); });
+    // グループから外れても参加者として見えるよう、そのイベントだけの参加者にしておく
+    data.events.forEach(function (e) {
+      if (e.ids.indexOf(m.id) >= 0 && (e.extra || []).indexOf(m.id) < 0) { if (!e.extra) e.extra = []; e.extra.push(m.id); }
+    });
+    data.people = data.people.filter(function (p) { return p !== m; });
+    if (!data.gone) data.gone = [];
+    data.gone.push(m); // 記録用に取っておく（一覧には出ない）
+  }
   function deletePerson() {
     var m = curMember();
-    if (!m || !window.confirm('「' + m.name + '」を削除しますか？\n入っているグループからも外れます。元に戻せません。')) return;
-    data.groups.forEach(function (g) { g.members = g.members.filter(function (x) { return x.pid !== m.id; }); });
-    data.events.forEach(function (e) { e.ids = e.ids.filter(function (id) { return id !== m.id; }); e.extra = (e.extra || []).filter(function (id) { return id !== m.id; }); e.feeOnly = (e.feeOnly || []).filter(function (id) { return id !== m.id; }); });
-    data.people = data.people.filter(function (p) { return p !== m; });
+    if (!m || !window.confirm('「' + m.name + '」を削除しますか？\n登録されたグループからも外れます。参加したイベントの記録には名前が残ります。\n元に戻せません。')) return;
+    removePerson(m);
     editMemberId = null;
     saveData(); go();
   }
 
+  // ---- イベントを確定（そのときの参加者・名前・グループを写し取り、あとの操作で記録が変わらないようにする） ----
+  function fixEvent() {
+    var e = ev(), g = curGroup();
+    if (!g || e.fixed) return;
+    if (!window.confirm('このイベントを確定しますか？\n参加者・会計・抽選結果を、今の内容で記録します。\nあとでグループやメンバーを変えても、この記録は変わりません。\n確定中は内容を変えられません（「確定を解除」で戻せます）。')) return;
+    var ids = poolIds().slice();
+    feeIds(e).concat(e.ids, (e.draws || []).reduce(function (a, d) { return a.concat(d.ids); }, [])).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    var people = {};
+    ids.forEach(function (id) { var p = person(id); if (p) people[id] = { id: id, name: p.name, f: p.f === true }; });
+    e.fixed = { at: today(), group: { id: g.id, name: groupLabel(g), members: g.members.map(function (m) { return m.pid; }).filter(function (id) { return people[id]; }) }, people: people };
+    e.draw = null; e.method = null; e.step = 'info';
+    saveData(); toast('確定しました'); render();
+  }
+  function unfixEvent() {
+    var e = ev();
+    if (!e.fixed) return;
+    if (!window.confirm('確定を解除しますか？\n解除すると、今のグループ・メンバー一覧の内容で表示され、変更できるようになります。\n（そのあいだに削除した人や名前を変えた人は、今の状態で表示されます）')) return;
+    e.fixed = null;
+    saveData(); toast('確定を解除しました'); render();
+  }
   function isBlankEvent(e) { return !trim(e.name) && !e.date && e.groupId === null && !e.all && !e.draw; }
 
   // グループをえらぶ（別のグループに変えたら、参加者は全員不参加から）
@@ -1845,7 +1922,12 @@
     $('homeTitle').textContent = q ? kindName(ev().method === 'balls' ? undefined : ev().method) : homeNew ? '新規イベント' : 'イベント詳細';
     $('homeEventFields').hidden = q; // すぐ抽選：イベント名・日付・採用結果・会計は出さない
     $('btnResults').hidden = q; $('btnFee').hidden = q;
-    $('btnNext').parentNode.classList.toggle('one', q);
+    var fx = ev().fixed;
+    $('btnNext').parentNode.classList.toggle('one', q || !!fx);
+    $('fixBox').hidden = q || !curGroup();
+    $('btnFix').hidden = !!fx; $('fixedRow').hidden = !fx;
+    if (fx) $('fixedAt').textContent = '確定済み（' + fmtDate(fx.at) + '）';
+    if (fx) panelOpen = false;
     var box = $('groupList');
     box.textContent = '';
     if (document.activeElement !== elEvent) elEvent.value = ev().name;
@@ -1907,8 +1989,8 @@
       del.type = 'button'; del.className = 'del'; del.textContent = '削除';
       del.setAttribute('aria-label', m.name + 'を削除');
       del.addEventListener('click', function () {
-        if (!window.confirm(m.name + 'を名簿から削除しますか？')) return;
-        g.members = g.members.filter(function (x) { return x !== link; });
+        if (!window.confirm(m.name + 'をこのグループから外しますか？\n（メンバー一覧には残ります）')) return;
+        g.members = g.members.filter(function (x) { return x !== link; }); // このグループから外すだけ（メンバー一覧には残る）
         dropOrphans();
         saveData(); renderEdit();
       });
@@ -2347,6 +2429,12 @@
 
   function render() {
     var sc = screen();
+    // 確定したイベントの画面では、写しの名前を使い、変更できる部分を止める
+    var evScreens = ['home', 'fee', 'results', 'draw', 'setup', 'method'];
+    var fx = ev() && ev().fixed && evScreens.indexOf(sc) >= 0 ? ev().fixed : null;
+    snapPeople = fx ? fx.people : null;
+    document.body.classList.toggle('evFixed', !!fx);
+    elEvent.disabled = !!fx; elDate.disabled = !!fx; $('fee1').disabled = !!fx;
     var qk = !!(ev() && ev().quick);
     Array.prototype.forEach.call(document.querySelectorAll('.evTop'), function (b) { b.textContent = qk ? 'TOP' : 'イベントTOP'; });
     Object.keys(VIEWS).forEach(function (k) { VIEWS[k].hidden = k !== sc; });
@@ -2676,6 +2764,8 @@
   $('pNew').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addPeople(); } });
   $('pNew').addEventListener('input', function () { $('pAddMsg').textContent = ''; });
   $('btnDelMember').addEventListener('click', deletePerson);
+  $('btnFix').addEventListener('click', fixEvent);
+  $('btnUnfix').addEventListener('click', unfixEvent);
   $('btnGroupsBack').addEventListener('click', function () { groupsOpen = false; go(); });
   $('btnGroupsAdd').addEventListener('click', function () {
     draft = { id: newId(), name: '', members: [] };
