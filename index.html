@@ -539,29 +539,31 @@
   .feeIn .feeShow { left: 12px; right: auto; width: calc(7.2ch + 2px); justify-content: flex-end; padding-right: 1px; font-variant-numeric: tabular-nums; }
   .gm { color: #7a5a36 !important; border-color: #7a5a36 !important; background: #fff; } /* ゲストの印は白（決定マークと同じ） */
   /* 名簿の読み込み（写真） */
-  .rosterBtn { width: var(--nameW); display: flex; align-items: stretch; text-align: left; background: none; border: none; border-radius: 0; padding: 0; min-height: 46px; margin-bottom: 10px; font-weight: 400; font-size: 16px; }
+  .rosterRow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .rosterBtn { flex: 0 0 var(--nameW); width: var(--nameW); display: flex; align-items: stretch; text-align: left; background: none; border: none; border-radius: 0; padding: 0; min-height: 46px; font-weight: 400; font-size: 16px; }
+  .rosterCount { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 46px; min-width: 64px; padding: 0 12px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; font-size: 16px; white-space: nowrap; } /* 読み取った名前の数（枠入り） */
+  .rosterCount:empty { display: none; }
   .rosterBtn .who { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--card); color: var(--green); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
   .rosterBtn:active .who { background: var(--sel); }
   .rosterBtn:disabled { opacity: 0.6; }
   .rosterPanel { margin-bottom: 16px; }
-  .rosterPanel[hidden], .rosterBtns[hidden] { display: none; }
+  .rosterPanel[hidden] { display: none; }
   .rosterMsg:empty { display: none; }
   .rosterMsg { margin-bottom: 8px; color: var(--sub); }
   .rosterMsg.err { color: var(--warn); }
   .rosterList { list-style: none; margin: 0 0 10px; padding: 0; }
   .rosterList:empty { display: none; }
-  .rosterList li { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .rosterList li { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .rosterList li > .who, .rosterList li > input { margin-right: 4px; }
   .rosterList .who, .rosterList input { flex: 0 0 var(--nameW); width: var(--nameW); box-sizing: border-box; min-height: 46px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-  .rosterList .who { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; color: var(--sub); cursor: pointer; word-break: break-all; }
+  .rosterList .who { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; color: var(--text); word-break: break-all; }
   .rosterList input { height: 46px; padding: 0 14px; font: inherit; color: inherit; }
   .rosterList input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
-  .rosterList li.on .who { color: var(--text); border-color: var(--green); background: var(--sel); }
-  .rosterList li.dup .who { cursor: default; opacity: 0.7; }
+  .rosterList li.dup .who { color: var(--sub); opacity: 0.7; }
   .rosterList button { flex: 0 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--green); font-weight: 400; font-size: 13px; width: 44px; padding: 0; min-height: 34px; }
   .rosterList button:active { background: var(--sel); }
-  .rosterBtns { display: flex; gap: 8px; }
-  .rosterAdd { flex: 1; }
-  .rosterCancel { flex: 0 0 auto; min-height: 46px; padding: 6px 16px; font-weight: 400; background: #fff; color: var(--green); border: 1px solid var(--line); border-radius: 10px; }
+  .rosterList button:disabled { opacity: 0.4; }
+  .rosterList button.del { color: var(--warn); }
   .appVer { text-align: center; margin: 18px 0 4px; font-size: 11px; color: var(--sub); letter-spacing: .04em; } /* 版番号：直すたびに更新（同じ日は b, c…） */
 </style>
 </head>
@@ -581,7 +583,7 @@
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="hint dataHint">保存したファイルで、データの復元や機種変更ができます</div>
-    <div class="appVer">ver 2026.12.05</div>
+    <div class="appVer">ver 2026.12.05b</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -593,15 +595,11 @@
       <button id="btnPAdd" type="button">追加</button>
     </div>
     <div class="fieldMsg" id="pAddMsg"></div>
-    <button id="pRoster" class="rosterBtn" type="button"><span class="who">名簿の画像から読み込む</span></button>
+    <div class="rosterRow"><button id="pRoster" class="rosterBtn" type="button"><span class="who">名簿の画像から読み込む</span></button><span class="rosterCount" id="pRosterCount"></span></div>
     <input id="pRosterFile" type="file" accept="image/*" hidden>
     <div id="pRosterPanel" class="rosterPanel" hidden>
       <div class="fieldMsg rosterMsg" id="pRosterMsg"></div>
       <ul class="rosterList" id="pRosterList"></ul>
-      <div class="rosterBtns" id="pRosterBtns" hidden>
-        <button id="pRosterAdd" class="primary rosterAdd" type="button">追加する</button>
-        <button id="pRosterCancel" class="rosterCancel" type="button">やめる</button>
-      </div>
     </div>
     <div id="peopleEmpty" class="sub" hidden>まだメンバーがいません</div>
     <ul id="peopleList"></ul>
@@ -679,15 +677,11 @@
       <button id="btnAdd" type="button">追加</button>
     </div>
     <div id="addMsg"></div>
-    <button id="gRoster" class="rosterBtn" type="button"><span class="who">名簿の画像から読み込む</span></button>
+    <div class="rosterRow"><button id="gRoster" class="rosterBtn" type="button"><span class="who">名簿の画像から読み込む</span></button><span class="rosterCount" id="gRosterCount"></span></div>
     <input id="gRosterFile" type="file" accept="image/*" hidden>
     <div id="gRosterPanel" class="rosterPanel" hidden>
       <div class="fieldMsg rosterMsg" id="gRosterMsg"></div>
       <ul class="rosterList" id="gRosterList"></ul>
-      <div class="rosterBtns" id="gRosterBtns" hidden>
-        <button id="gRosterAdd" class="primary rosterAdd" type="button">追加する</button>
-        <button id="gRosterCancel" class="rosterCancel" type="button">やめる</button>
-      </div>
     </div>
     <button id="btnPick" type="button" aria-expanded="false" hidden><span class="who">メンバー一覧から選ぶ</span></button>
     <div id="pickPanel" hidden>
@@ -1689,6 +1683,7 @@
   // ---- 名簿の読み込み：名簿の写真から名前を読み取り、このグループに加える ----
   // 写真は中継役（Cloudflare Worker）経由で Claude が読み、名前の一覧だけが返ってくる
   var ROSTER_URL = 'https://pick-pon-roster.tsearch-office.workers.dev/';
+  var ROSTER_MAX = 100; // 1回で読み込む名前の上限
   function rosterKey(n) { return n.replace(/[\s　]+/g, ''); } // 空白を除いて同じ名前か比べる
   function personByKey(n) {
     var k = rosterKey(n);
@@ -1711,56 +1706,64 @@
   function cleanName(n) { return trim(String(n).replace(/[、,，]/g, '')); }
   // 名簿の読み込み（グループの編集とメンバー一覧で共通）
   // pre：要素の id の頭（g / p）、have()：もう入っている名前（rosterKey の表）、
-  // dupLabel：入っている人の印、addLabel(n)：追加ボタンの文字、onAdd(names)：追加した人数を返す
-  function makeRoster(pre, have, dupLabel, addLabel, onAdd) {
-    var cand = [], busy = false, editing = null;
+  // dupLabel：入っている人の印、onAdd(names)：追加した人数を返す
+  function makeRoster(pre, have, dupLabel, onAdd) {
+    var cand = [], busy = false, editing = null, readN = 0; // readN：読み取った名前の数
     var el = function (k) { return $(pre + k); };
     function msg(t, err) { el('RosterMsg').textContent = t; el('RosterMsg').classList.toggle('err', !!err); }
     function render() {
-      var box = el('RosterList'), hv = have(), n = 0;
+      var box = el('RosterList'), hv = have();
       box.textContent = '';
       cand.forEach(function (c) {
         var dup = !!hv[rosterKey(c.name)];
-        if (dup) c.on = false;
-        var li = document.createElement('li'); li.className = dup ? 'dup' : (c.on ? 'on' : '');
+        var li = document.createElement('li'); li.className = dup ? 'dup' : '';
         if (editing === c) {
           // 名前を直す
           var inp = document.createElement('input'); inp.type = 'text'; inp.value = c.name;
           inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false; inp.setAttribute('enterkeyhint', 'done');
           var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '決定';
-          var done = function () { if (editing !== c) return; var v = cleanName(inp.value); if (v) { c.name = v; c.on = true; } editing = null; render(); };
+          var done = function () { if (editing !== c) return; var v = cleanName(inp.value); if (v) c.name = v; editing = null; render(); };
           inp.addEventListener('keydown', function (k) { if (k.key === 'Enter' && !k.isComposing) { k.preventDefault(); done(); } });
           ok.addEventListener('mousedown', function (e) { e.preventDefault(); }); // 押す前に入力欄が閉じないように
           ok.addEventListener('click', done);
           inp.addEventListener('blur', done);
           li.appendChild(inp); li.appendChild(ok); box.appendChild(li);
-          setTimeout(function () { inp.focus(); inp.select(); }, 0);
+          setTimeout(function () { inp.focus(); var e = inp.value.length; inp.setSelectionRange(e, e); }, 0); // 文字の最後にカーソル
         } else {
           var who = document.createElement('div'); who.className = 'who';
           var nm = document.createElement('span'); nm.textContent = c.name; who.appendChild(nm);
           if (dup) { var gm = document.createElement('span'); gm.className = 'gm'; gm.textContent = dupLabel; who.appendChild(gm); }
-          else {
-            who.setAttribute('role', 'button'); who.setAttribute('tabindex', '0'); who.setAttribute('aria-pressed', c.on ? 'true' : 'false');
-            who.addEventListener('click', function () { c.on = !c.on; render(); }); // 名前を押すと選ぶ／外す
-          }
-          var fix = document.createElement('button'); fix.type = 'button'; fix.textContent = '直す';
-          fix.setAttribute('aria-label', c.name + 'を直す');
+          var fix = document.createElement('button'); fix.type = 'button'; fix.textContent = '編集';
+          fix.setAttribute('aria-label', c.name + 'を編集');
           fix.addEventListener('click', function () { editing = c; render(); });
-          li.appendChild(who); li.appendChild(fix); box.appendChild(li);
+          // この人だけ追加（追加したら一覧から消す）
+          var one = document.createElement('button'); one.type = 'button'; one.textContent = '追加';
+          one.setAttribute('aria-label', c.name + 'を追加'); one.disabled = dup;
+          one.addEventListener('click', function () {
+            var cnt = onAdd([c.name]);
+            cand = cand.filter(function (x) { return x !== c; });
+            toast(cnt ? c.name + 'を追加しました' : c.name + 'はもういます');
+            if (cand.length === 0) reset(); else render();
+          });
+          // 一覧から消す（登録はしない）
+          var del = document.createElement('button'); del.type = 'button'; del.textContent = '削除'; del.className = 'del';
+          del.setAttribute('aria-label', c.name + 'を一覧から削除');
+          del.addEventListener('click', function () {
+            cand = cand.filter(function (x) { return x !== c; });
+            if (cand.length === 0) reset(); else render();
+          });
+          li.appendChild(who); li.appendChild(fix); li.appendChild(one); li.appendChild(del); box.appendChild(li);
         }
-        if (c.on) n++;
       });
       el('RosterPanel').hidden = !busy && cand.length === 0 && !el('RosterMsg').textContent;
-      el('RosterBtns').hidden = cand.length === 0;
-      el('RosterAdd').textContent = addLabel(n);
-      el('RosterAdd').disabled = n === 0;
+      el('RosterCount').textContent = readN ? readN + '人' : '';
     }
-    function reset() { cand = []; busy = false; editing = null; msg(''); el('Roster').disabled = false; render(); }
+    function reset() { cand = []; busy = false; editing = null; readN = 0; msg(''); el('Roster').disabled = false; render(); }
     function read(file) {
       if (!file) return;
-      cand = []; busy = true; editing = null;
+      cand = []; busy = true; editing = null; readN = 0;
       el('Roster').disabled = true;
-      msg('読み取り中です…（10秒ほどかかります）');
+      msg('読み取り中です…');
       render();
       function fail(t) { busy = false; el('Roster').disabled = false; msg(t, true); render(); }
       shrinkPhoto(file, function (b64) {
@@ -1771,10 +1774,13 @@
             var seen = {};
             cand = (d.names || []).map(cleanName)
               .filter(function (n) { var k = rosterKey(n); if (k.length < 2 || seen[k]) return false; seen[k] = true; return true; })
-              .map(function (n) { return { name: n, on: true }; });
-            busy = false; el('Roster').disabled = false;
+              .map(function (n) { return { name: n }; });
+            var over = cand.length > ROSTER_MAX;
+            if (over) cand = cand.slice(0, ROSTER_MAX); // 上から100人まで
+            busy = false; el('Roster').disabled = false; readN = cand.length;
             if (cand.length === 0) msg('名前が見つかりませんでした', true);
-            else msg('読み取った名前です。違う字は「直す」で直し、追加しない人は名前を押して外してください');
+            else if (over) msg('1回で読み込める人数は' + ROSTER_MAX + '人までです。' + ROSTER_MAX + '人以上の場合は名簿を分けて撮り直して読み込んでください', true);
+            else msg('');
             render();
           })
           .catch(function () { fail('読み取れませんでした。通信状態を確かめて、もう一度お試しください'); });
@@ -1782,15 +1788,6 @@
     }
     el('Roster').addEventListener('click', function () { if (busy) return; el('RosterFile').value = ''; el('RosterFile').click(); });
     el('RosterFile').addEventListener('change', function () { read(this.files && this.files[0]); });
-    el('RosterAdd').addEventListener('click', function () {
-      if (editing) return;
-      var names = cand.filter(function (c) { return c.on; }).map(function (c) { return c.name; });
-      if (names.length === 0) return;
-      var cnt = onAdd(names);
-      toast(cnt + '人を追加しました');
-      reset();
-    });
-    el('RosterCancel').addEventListener('click', reset);
     return { reset: reset };
   }
   var rosterG, rosterP; // あとで作る（画面の部品ができてから）
@@ -2748,7 +2745,7 @@
     var hv = {}, g = editGroup();
     if (g) g.members.forEach(function (m) { var p = person(m.pid); if (p) hv[rosterKey(p.name)] = true; });
     return hv;
-  }, '所属済み', function (n) { return n + '人を所属メンバーに追加'; }, function (names) {
+  }, '所属済み', function (names) {
     var g = editGroup(), cnt = 0;
     names.forEach(function (n) {
       var p = personByKey(n) || addPerson(n); // メンバー一覧にいる人は、その人をそのまま加える
@@ -2761,7 +2758,7 @@
   rosterP = makeRoster('p', function () {
     var hv = {}; data.people.forEach(function (p) { hv[rosterKey(p.name)] = true; });
     return hv;
-  }, '登録済み', function (n) { return n + '人をメンバー一覧に登録'; }, function (names) {
+  }, '登録済み', function (names) {
     var cnt = 0;
     names.forEach(function (n) { if (!personByKey(n)) { addPerson(n); cnt++; } });
     saveData(); renderPeople();
