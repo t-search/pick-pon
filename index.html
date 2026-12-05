@@ -594,7 +594,7 @@
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="hint dataHint">保存したファイルで、データの復元や機種変更ができます</div>
-    <div class="appVer">ver 2026.12.06</div>
+    <div class="appVer">ver 2026.12.06b</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -1880,7 +1880,7 @@
   function fixEvent() {
     var e = ev(), g = curGroup();
     if (!g || e.fixed) return;
-    if (!window.confirm('このイベントを確定しますか？\n参加者・会計・抽選結果を、今の内容で記録します。\nあとでグループやメンバーを変えても、この記録は変わりません。\n確定中は内容を変えられません（「確定を解除」で戻せます）。')) return;
+    if (!window.confirm('このイベントを確定しますか？\n参加者・会計・抽選結果を、今の内容で記録します。\n確定中は内容を変えられません（「確定を解除」で戻せます）。')) return;
     var ids = poolIds().slice();
     feeIds(e).concat(e.ids, (e.draws || []).reduce(function (a, d) { return a.concat(d.ids); }, [])).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
     var people = {};
