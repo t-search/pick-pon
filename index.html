@@ -678,7 +678,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.06d</div>
+    <div class="appVer">ver 2026.12.06e</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -1941,7 +1941,7 @@
       '<p>参加者を3人以上にして「抽選」を押し、方法を選びます。</p>' +
       '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li><li><b>手動</b>：抽選しないで、名前を押して入れる組を自分で選びます</li></ul>' +
       '<p>「組分け」のほか、「順番」を決めることもできます。「まとめて」で全員を一度に抽選できます。</p>' +
-      '<p>結果はイベントに1つだけ残ります（あとからイベント画面の「抽選結果」で見られます）。気に入らなければ「再抽選」でやり直し、よければ「決定」でイベントの画面に戻ります。名前を押すと、組（順番）を手で変えられます。「コピー」で結果を LINE などに貼れます。</p>' },
+      '<p>結果はイベントに1つだけ残ります（あとからイベント画面の「抽選結果」で見られます）。気に入らなければ「再抽選」でやり直せます。再抽選した結果は「決定」を押したときに入れかわり、押さなければ前の結果のままです。「コピー」で結果を LINE などに貼れます。</p>' },
     { t: 'ゲストと会計', b:
       '<p><b>ゲスト</b>：グループにいない人を、そのイベントだけの参加者として加えられます（イベント詳細の「＋ ゲストを追加」）。</p>' +
       '<p><b>会計確認</b>：会費を入れると、参加者ごとの金額が並びます。人ごとに金額を変えることもできます。集金したら「済」を押します。名前を押すと会計の対象を切り替えられ、会計だけの人も追加できます。</p>' },
@@ -2721,7 +2721,7 @@
         var idsG = groupsById()[g];
         names.forEach(function (nm, k) { // 名前は縦に並べる（押すと組を変えられる）
           var r = document.createElement('div'); r.textContent = nm;
-          if (!ev().fixed) {
+          if (false) { // 結果画面では名前を押しても何もしない（単純にするため。組を手で決めたいときは「手動」）
             var pid = idsG[k];
             r.className = 'mv' + (moveId === pid ? ' sel' : ''); r.setAttribute('role', 'button'); r.setAttribute('tabindex', '0');
             r.addEventListener('click', function () { if (moveId === pid) { closeMove(); renderDraw(); } else openMove(pid); });
@@ -2731,7 +2731,7 @@
         row.appendChild(no); row.appendChild(mem); elGroups.appendChild(row);
       });
     }
-    $('moveHint').hidden = !done && !mn;
+    $('moveHint').hidden = done || !mn; // 結果画面の説明は出さない（手動で入れているあいだだけ出す）
     $('moveHint').textContent = !done ? (d.order ? '名前を押して、何番にするか選んでください' : '名前を押して、入れる組を選んでください')
       : d.order ? '名前を押すと、順番を入れ替えられます' : '名前を押すと、別の組に移せます';
     // 手動で入れているあいだは、説明と選ぶボタンを名前の上に出す
@@ -2752,7 +2752,7 @@
     // 一覧から開いた結果：「削除」だけ（← 戻るで一覧へ）
     // 抽選し終えた結果：「もう一度」（同じ設定で引き直し）と「完了」（イベントへ戻る）。← 戻るは出さない
     $('btnSave').textContent = '決定'; // 結果はイベントに残っている。決定でイベントの画面へ戻る
-    $('btnSave').hidden = false;
+    $('btnSave').hidden = !!d.fromList; // イベント画面の「抽選結果」から開いたものは決定済みなので出さない
     $('btnRedo').textContent = '再抽選';
     $('btnRedo').hidden = false;
     $('btnDrawBack').style.visibility = done && !d.fromList ? 'hidden' : ''; // 消しても場所は残す（右上のボタンと重ならないように）
@@ -3277,7 +3277,7 @@
   elStart.addEventListener('click', startDraw);
   // ④ 抽選
   $('btnRest').addEventListener('click', function () {
-    if (isDone()) { ev().draw.shown = true; keepResult(); saveData(); go(); } else pickRest();
+    if (isDone()) { ev().draw.shown = true; if (ev().draws.length === 0) keepResult(); saveData(); go(); } else pickRest(); // 初めての結果はすぐ残す。再抽選の結果は「決定」を押すまで前の結果のまま
   });
   // ガラポンの画面から戻ると、抽選をはじめる画面（組の数・人数）へ
   $('btnDrawBack').addEventListener('click', function () {
