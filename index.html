@@ -199,7 +199,7 @@
   #guestList button:active { background: var(--sel); }
   #viewList button.addGroup { margin-bottom: 16px; }
   #listEmpty { margin-top: 0; }
-  #btnGroups, #btnPeople { margin-top: 10px; }
+  #btnGroups, #btnPeople, #btnGuide { margin-top: 10px; }
   #peopleList { list-style: none; margin: 0; padding: 0; }
   #peopleList li { margin-bottom: 8px; }
   #peopleList .who { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px 8px 4px; min-height: 46px; cursor: pointer; word-break: break-all; }
@@ -210,8 +210,8 @@
   #groupsList .who:active { background: var(--sel); }
   #groupsList .mt { display: block; }
   #groupsList .ms { display: block; font-size: 13px; color: var(--sub); line-height: 1.4; }
-  #btnHistory, #btnGroups, #btnPeople { width: 100%; background: #fff; color: var(--green); border-color: var(--line); }
-  #btnHistory:active, #btnGroups:active, #btnPeople:active { background: var(--sel); }
+  #btnHistory, #btnGroups, #btnPeople, #btnGuide { width: 100%; background: #fff; color: var(--green); border-color: var(--line); }
+  #btnHistory:active, #btnGroups:active, #btnPeople:active, #btnGuide:active { background: var(--sel); }
   #eventList .who { cursor: pointer; }
   #eventList .who:active { background: var(--sel); }
   #eventList .who .md { display: block; font-size: 13px; color: var(--sub); line-height: 1.4; }
@@ -576,10 +576,24 @@
   body.evFixed #btnFeeAllOn, body.evFixed #btnFeeAllOff, body.evFixed #btnFeeAdd, body.evFixed #feeAddPanel,
   body.evFixed #pastList .del, body.evFixed #btnDecide, body.evFixed #btnSave, body.evFixed #btnRedo, body.evFixed #groupBox .mark, body.evFixed #homeMsg, body.evFixed #viewFee .hint { display: none !important; }
   body.evFixed #memberList, body.evFixed #feeList, body.evFixed #groupBox { pointer-events: none; }
+  /* ガイド */
+
+  .gCard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .gCard.first { border-color: var(--green); }
+  .gCard h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+  .gCard p { margin: 0 0 6px; font-size: 14px; line-height: 1.7; color: var(--text); }
+  .gCard p:last-child { margin-bottom: 0; }
+  .gCard ol, .gCard ul { margin: 0 0 6px; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
+  .gCard b { color: var(--green); }
+  .gCard .gSub { font-weight: 700; margin-top: 8px; }
+  .brandLogo { text-decoration: none; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.12); border-radius: 12px; display: block; width: fit-content; margin: 40px auto 8px; padding: 4px 16px 5px; font-family: Arial, Helvetica, sans-serif; font-weight: 700; line-height: 1; -webkit-tap-highlight-color: transparent; }
+  .brandLogo .blRow { display: flex; align-items: baseline; justify-content: center; line-height: .82; border-bottom: 1px solid #8a8a8a; }
+  .brandLogo .blT { font-size: 28px; color: #aa003e; margin-right: 4px; }
+  .brandLogo .blS { font-size: 16px; letter-spacing: .3em; margin-right: -.3em; color: #2d2d2b; }
 </style>
 </head>
 <body>
-<header><img class="logo" src="icon-192.png" alt="" width="34" height="34">Pick Pon<span class="tagline">イベント幹事アプリ</span></header>
+<header><img class="logo" src="icon-192.png" alt="" width="34" height="34">Pick Pon<span class="tagline">イベント幹事応援アプリ</span></header>
 <main>
   <!-- ① グループ選択 -->
   <section id="viewList" hidden>
@@ -588,13 +602,22 @@
     <button id="btnHistory" type="button">イベント履歴</button>
     <button id="btnGroups" type="button">グループ一覧/グループ追加</button>
     <button id="btnPeople" type="button">メンバー一覧/メンバー追加</button>
+    <button id="btnGuide" type="button">操作ガイド</button>
     <div class="dataRow">
       <button id="btnExport" type="button">データを保存</button>
       <button id="btnImport" type="button">データを復元</button>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="hint dataHint">保存したファイルで、データの復元や機種変更ができます</div>
-    <div class="appVer">ver 2026.12.06b</div>
+  </section>
+
+  <!-- ガイド -->
+  <section id="viewGuide" hidden>
+    <button id="btnGuideBack" class="link" type="button">← 戻る</button>
+    <div class="pageTitle">Pick Pon ガイド</div>
+    <div id="guideList"></div>
+    <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
+    <div class="appVer">ver 2026.12.06c</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -867,6 +890,7 @@
   var draft = null;        // 「＋ グループを追加」で開いた、まだ何も入力されていないグループ（保存しない）
   var panelOpen = null;    // グループの一覧を開いているか（null = まだ選んでいなければ開く。保存しない）
   var pickOpen = false;    // 「登録済みの名前から選ぶ」を開いているか（保存しない）
+  var guideOpen = false;  // ガイドを開いているか（保存しない）
   var histOpen = false;    // イベント履歴を開いているか（保存しない）
   var groupsOpen = false;  // グループ一覧を開いているか（保存しない）
   var peopleOpen = false;  // メンバー一覧を開いているか（保存しない）
@@ -1568,7 +1592,7 @@
 
   // ---- 画面 ----
   var $ = function (id) { return document.getElementById(id); };
-  var VIEWS = { results: $('viewResults'), people: $('viewPeople'), groups: $('viewGroups'), fee: $('viewFee'), list: $('viewList'), history: $('viewHistory'), home: $('viewHome'), edit: $('viewEdit'), member: $('viewMember'), method: $('viewMethod'), setup: $('viewMembers'), draw: $('viewDraw') };
+  var VIEWS = { guide: $('viewGuide'), results: $('viewResults'), people: $('viewPeople'), groups: $('viewGroups'), fee: $('viewFee'), list: $('viewList'), history: $('viewHistory'), home: $('viewHome'), edit: $('viewEdit'), member: $('viewMember'), method: $('viewMethod'), setup: $('viewMembers'), draw: $('viewDraw') };
   var elNew = $('newName'), elAddMsg = $('addMsg'), elList = $('memberList');
   var elSummary = $('summary'), elStart = $('btnStart'), elEvent = $('eventName'), elDate = $('eventDate');
   var elGroupName = $('groupName'), elEditList = $('editList');
@@ -1595,7 +1619,7 @@
     if (editId !== null && editGroup()) return memberById(editGroup(), editMemberId) ? 'member' : 'edit';
     if (editId === null && editMemberId !== null && person(editMemberId)) return 'member'; // メンバー一覧から開いたとき
     var e = ev();
-    if (!e) return histOpen ? 'history' : groupsOpen ? 'groups' : peopleOpen ? 'people' : 'list';
+    if (!e) return guideOpen ? 'guide' : histOpen ? 'history' : groupsOpen ? 'groups' : peopleOpen ? 'people' : 'list';
     if (e.step === 'draw' && e.draw) return 'draw';
     if (e.step === 'fee' && feeIds(e).length > 0) return 'fee';
     if (e.step === 'results') return 'results';
@@ -1675,6 +1699,50 @@
         saveData(); renderList();
       });
       li.appendChild(who); li.appendChild(del); box.appendChild(li);
+    });
+  }
+
+  // ---- ガイド（項目は GUIDE に書く。b は HTML） ----
+  var GUIDE = [
+    { t: 'はじめに：ホーム画面に追加', first: true, b:
+      '<p>Pick Pon のデータは、この端末の中だけに保存されます。ブラウザで開いているだけだと、しばらく使わないうちに<b>データが消されることがあります</b>。最初にホーム画面に追加して、そこから開いてください。</p>' +
+      '<p class="gSub">iPhone（Safari）</p><ol><li>画面下の共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li></ol>' +
+      '<p class="gSub">Android（Chrome）</p><ol><li>右上の︙を押す</li><li>「ホーム画面に追加」（または「アプリをインストール」）を押す</li></ol>' },
+    { t: '基本の流れ', b:
+      '<ol><li><b>グループ</b>（名簿）を作る：トップの「グループ一覧/グループ追加」</li><li><b>新規イベント</b>を作り、イベント名・開催日を入れて、グループを選ぶ</li><li><b>参加者</b>を選ぶ（名前を押すと参加・不参加が切り替わる）</li><li><b>抽選</b>で組分けや順番を決める</li><li><b>会計確認</b>で会費を集める</li><li>終わったら<b>イベントを確定</b>して記録を残す</li></ol>' },
+    { t: 'グループとメンバー', b:
+      '<p><b>メンバー一覧</b>が名簿のもとです。グループに名前を入れると、メンバー一覧にも自動で登録されます。1人が複数のグループに入れます。</p>' +
+      '<ul><li>グループの編集で「削除」：そのグループから外すだけ。メンバー一覧には残ります</li><li>メンバー一覧から削除：登録されたグループからも外れます。参加したイベントの記録には名前が残ります</li></ul>' +
+      '<p>名前を押すと、所属・生年月日・連絡先・メモを入れられます。女性の印を付けると名前が赤く表示されます。</p>' },
+    { t: '名簿の画像から読み込む（プレミアム機能）', b:
+      '<p>グループの編集やメンバー一覧の「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。</p>' +
+      '<p><b>プレミアム機能</b>です。使うには、プレミアムキーの購入が必要です。</p>' +
+      '<ul><li>名簿は真上から、字が大きく写るように撮ってください</li><li>読み取った名前は「編集」で直し、「追加」で1人ずつ加えます。いらない名前は「削除」</li><li>すでにいる人は「所属済み」「登録済み」と表示され、重ねて登録されません</li><li>1回に読み込めるのは100人までです</li></ul>' },
+    { t: '抽選のしかた', b:
+      '<p>参加者を3人以上にして「抽選」を押し、方法を選びます。</p>' +
+      '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li></ul>' +
+      '<p>「組分け」のほか、「順番」を決めることもできます。「まとめて」で全員を一度に抽選できます。</p>' +
+      '<p>結果は「保存」で抽選結果一覧に残し、使う結果を開いて「決定」します。「コピー」で結果を LINE などに貼れます。</p>' },
+    { t: 'ゲストと会計', b:
+      '<p><b>ゲスト</b>：グループにいない人を、そのイベントだけの参加者として加えられます（イベント詳細の「＋ ゲストを追加」）。</p>' +
+      '<p><b>会計確認</b>：会費を入れると、参加者ごとの金額が並びます。人ごとに金額を変えることもできます。集金したら「済」を押します。名前を押すと会計の対象を切り替えられ、会計だけの人も追加できます。</p>' },
+    { t: 'イベントを確定', b:
+      '<p>イベント詳細のいちばん下の「イベントを確定」を押すと、そのときの参加者・会計・抽選結果を記録として残します。あとでグループやメンバーを変えても、確定したイベントは変わりません。</p>' +
+      '<p>確定中は内容を変えられません。直したいときは「確定を解除」を押します。</p>' },
+    { t: 'データの保存と復元', b:
+      '<p>トップの「データを保存」で、全部のデータを1つのファイルに保存できます。機種変更や、万一データが消えたときは「データを復元」でそのファイルを読み込みます。</p>' +
+      '<p>ときどき保存しておくと安心です。</p>' },
+    { t: 'イベントにしない抽選', b:
+      '<p>トップのガラポン・あみだくじ・ルーレットのマークを押すと、イベントを作らずにすぐ抽選できます。登録メンバーから参加者を選んで使います。この抽選は記録に残りません。</p>' }
+  ];
+  function renderGuide() {
+    var box = $('guideList');
+    if (box.childNodes.length) return;
+    GUIDE.forEach(function (g, i) {
+      var c = document.createElement('div'); c.className = 'gCard' + (g.first ? ' first' : '');
+      var h = document.createElement('h3'); h.textContent = (i + 1) + '. ' + g.t;
+      var b = document.createElement('div'); b.innerHTML = g.b;
+      c.appendChild(h); c.appendChild(b); box.appendChild(c);
     });
   }
 
@@ -2440,6 +2508,7 @@
     Object.keys(VIEWS).forEach(function (k) { VIEWS[k].hidden = k !== sc; });
     if (sc === 'list') { /* ボタンだけ */ }
     else if (sc === 'history') renderList();
+    else if (sc === 'guide') renderGuide();
     else if (sc === 'groups') renderGroups();
     else if (sc === 'people') renderPeople();
     else if (sc === 'home') renderHome();
@@ -2756,6 +2825,8 @@
     rd.readAsText(f);
   });
   $('btnHistory').addEventListener('click', function () { histOpen = true; go(); });
+  $('btnGuide').addEventListener('click', function () { guideOpen = true; go(); });
+  $('btnGuideBack').addEventListener('click', function () { guideOpen = false; go(); });
   $('btnHistoryBack').addEventListener('click', function () { histOpen = false; go(); });
   $('btnGroups').addEventListener('click', function () { groupsOpen = true; go(); });
   $('btnPeople').addEventListener('click', function () { peopleOpen = true; go(); });
