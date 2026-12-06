@@ -678,7 +678,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.06e</div>
+    <div class="appVer">ver 2026.12.06f</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -2867,6 +2867,7 @@
   function redo() {
     var e = ev();
     e.draw = null; e.step = 'setup';
+    if (!e.order && !sizesOk(e.sizes, selectedIds().length)) e.sizes = groupSizes(selectedIds().length); // 参加者の数が変わっていたら、組の人数を分け直す
     saveData(); go();
   }
 
