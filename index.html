@@ -198,7 +198,7 @@
   }
   #guestList button { flex: 0 0 auto; align-self: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--green); font-weight: 400; font-size: 13px; width: 44px; padding: 0; min-height: 34px; }
   #guestList button:active { background: var(--sel); }
-  #viewList button.addGroup { margin-bottom: 16px; }
+  #viewList button.addGroup { margin-bottom: 10px; }
   #listEmpty { margin-top: 0; }
   #btnGroups, #btnPeople, #btnGuide { margin-top: 10px; }
   #peopleList { list-style: none; margin: 0; padding: 0; }
@@ -482,12 +482,15 @@
   .fem, .fem .nm, .fem .nmT, .fem .feeNm { color: #d32f2f !important; }
   header { display: flex; align-items: center; gap: 10px; }
   header .logo { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
-  #topMarks { display: flex; justify-content: space-around; align-items: flex-end; margin: 6px 0 22px; }
+  #topMarks { display: flex; justify-content: space-around; align-items: flex-end; margin: 0 0 18px; }
+  .topHead { font-size: 14px; font-weight: 700; color: var(--sub); margin: 14px 2px 6px; }
+  .topHead:first-child { margin-top: 4px; }
+  .topHead small { font-weight: 400; font-size: 12px; }
   #topMarks .tm { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; padding: 6px; min-height: 0; font-weight: 400; border-radius: 12px; }
   #topMarks .tm:active { background: var(--sel); }
-  #topMarks .ic { width: 72px; height: 72px; display: block; }
+  #topMarks .ic { width: 44px; height: 44px; display: block; }
   #topMarks .ic svg { width: 100%; height: 100%; }
-  #topMarks .lb { font-size: 13px; color: var(--sub); }
+  #topMarks .lb { font-size: 12px; color: var(--sub); }
   .row2.one > button:not([hidden]) { flex: 1 1 100%; }
   /* 名前を入力：名前の枠と同じ幅の入力欄。追加ボタンは枠の外・右 */
   #guestPanel .addRow, #feeAddPanel .addRow { gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -624,11 +627,14 @@
 <main>
   <!-- ① グループ選択 -->
   <section id="viewList" hidden>
-    <div id="topMarks"></div>
-    <button id="btnNewEvent" class="addGroup" type="button">＋ 新規イベント</button>
-    <button id="btnHistory" type="button">イベント履歴</button>
+    <div class="topHead">名簿</div>
     <button id="btnGroups" type="button">グループ一覧/グループ追加</button>
     <button id="btnPeople" type="button">メンバー一覧/メンバー追加</button>
+    <div class="topHead">イベント</div>
+    <button id="btnNewEvent" class="addGroup" type="button">＋ 新規イベント</button>
+    <button id="btnHistory" type="button">イベント履歴</button>
+    <div class="topHead">すぐ抽選<small>（イベントを作らずに）</small></div>
+    <div id="topMarks"></div>
     <button id="btnGuide" type="button">操作ガイド</button>
     <button id="btnPremium" type="button">プレミアム</button>
     <div class="dataRow">
@@ -678,7 +684,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.06f</div>
+    <div class="appVer">ver 2026.12.06g</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -751,8 +757,8 @@
       <div id="homeMsg"></div>
     </div>
     <div class="row2">
-      <button id="btnNext" class="primary" type="button">抽選</button>
-      <button id="btnResults" class="primary" type="button">抽選結果</button>
+      <button id="btnNext" class="primary" type="button">組み分け</button>
+      <button id="btnResults" class="primary" type="button">組み分け結果</button>
     </div>
     <button id="btnFee" class="primary" type="button">会計確認</button>
     <div id="fixBox" hidden>
@@ -823,7 +829,7 @@
   <!-- ③ 準備（組の人数の確認） -->
   <section id="viewMembers" hidden>
     <button id="btnSetupBack" class="link" type="button">← 戻る</button>
-    <div class="pageTitle" id="setupTitle">抽選</div>
+    <div class="pageTitle" id="setupTitle">組み分け</div>
     <div class="sub" id="setupGroup"></div>
     <div id="summary"></div>
     <div class="secHead">組数を決める</div>
@@ -835,7 +841,7 @@
     </div>
     <div id="sizeMsg"></div>
     <button id="btnStart" class="primary" type="button" hidden>抽選を始める</button>
-    <div class="secHead">抽選方法を選ぶ</div>
+    <div class="secHead">決め方を選ぶ</div>
     <div id="methodMsg" class="hint"></div>
     <button class="method" id="btnBalls" type="button"><span class="mi" id="gpIcon"></span><span class="mt">ガラポン</span></button>
     <button class="method" id="btnAmida" type="button"><span class="mi" id="amIcon"></span><span class="mt">あみだくじ</span></button>
@@ -1819,8 +1825,8 @@
     return g ? g.members.filter(function (m) { return e.ids.indexOf(m.pid) >= 0; }).length : 0;
   }
   function eventStatus(e) {
-    if (e.draws.length > 0) return '抽選済み';
-    return e.draw && !e.draw.savedId ? '抽選中' : '未抽選';
+    if (e.draws.length > 0) return '組み分け済み';
+    return e.draw && !e.draw.savedId ? '組み分け中' : '組み分けなし';
   }
 
   function renderList() {
@@ -1928,31 +1934,33 @@
       '<p class="gSub">iPhone（Safari）</p><ol><li>画面下の共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li></ol>' +
       '<p class="gSub">Android（Chrome）</p><ol><li>右上の︙を押す</li><li>「ホーム画面に追加」（または「アプリをインストール」）を押す</li></ol>' },
     { t: '基本の流れ', b:
-      '<ol><li><b>グループ</b>（名簿）を作る：トップの「グループ一覧/グループ追加」</li><li><b>新規イベント</b>を作り、イベント名・開催日を入れて、グループを選ぶ</li><li><b>参加者</b>を選ぶ（名前を押すと参加・不参加が切り替わる）</li><li><b>抽選</b>で組分けや順番を決める</li><li><b>会計確認</b>で会費を集める</li><li>終わったら<b>イベントを確定</b>して記録を残す</li></ol>' },
+      '<p>Pick Pon は「名簿」がもとになります。名簿からイベントの参加者を選び、必要に応じて組み分けや会計に使います。</p>' +
+      '<ol><li><b>名簿</b>を作る：トップの「グループ一覧/グループ追加」で、仲間ごとのグループを作る（紙の名簿は写真から読み込めます）</li><li><b>イベント</b>を作る：「＋ 新規イベント」で、イベント名・開催日を入れてグループを選び、<b>参加者</b>を選ぶ（名前を押すと参加・不参加が切り替わる）</li><li>必要なものを使う<ul><li><b>組み分け</b>：ゴルフの組やチーム、飲み会の席決め、順番決めに</li><li><b>会計確認</b>：飲み会や会費の集金に</li></ul></li><li>終わったら<b>イベントを確定</b>して記録を残す</li></ol>' +
+      '<p>組み分けも会計も、使わなければそのままで大丈夫です（飲み会だけなら会計だけ、など）。</p>' },
     { t: 'グループとメンバー', b:
       '<p><b>メンバー一覧</b>が名簿のもとです。グループに名前を入れると、メンバー一覧にも自動で登録されます。1人が複数のグループに入れます。</p>' +
       '<ul><li>グループの編集で「削除」：そのグループから外すだけ。メンバー一覧には残ります</li><li>メンバー一覧から削除：登録されたグループからも外れます。参加したイベントの記録には名前が残ります</li></ul>' +
       '<p>名前を押すと、所属・生年月日・連絡先・メモを入れられます。女性の印を付けると名前が赤く表示されます。</p>' },
     { t: '名簿の画像から読み込む（プレミアム機能）', b:
-      '<p>グループの編集やメンバー一覧の「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。</p>' +
+      '<p>グループの編集やメンバー一覧の「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。人数の多い名簿も、1人ずつ打ち込まずに作れます。</p>' +
       '<p><b>プレミアム機能</b>です。使うには、プレミアムキーの購入が必要です。</p>' +
       '<ul><li>名簿は真上から、字が大きく写るように撮ってください</li><li>読み取った名前は「編集」で直し、「追加」で1人ずつ加えます。いらない名前は「削除」</li><li>すでにいる人は「所属済み」「登録済み」と表示され、重ねて登録されません</li><li>1回に読み込めるのは100人までです</li></ul>' },
-    { t: '抽選のしかた', b:
-      '<p>参加者を3人以上にして「抽選」を押し、方法を選びます。</p>' +
-      '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li><li><b>手動</b>：抽選しないで、名前を押して入れる組を自分で選びます</li></ul>' +
+    { t: '組み分けのしかた', b:
+      '<p>参加者を3人以上にして「組み分け」を押し、組数と各組の人数を決めてから、決め方を選びます。</p>' +
+      '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li><li><b>手動（幹事さんお任せ）</b>：抽選しないで、名前を押して入れる組を自分で選びます</li></ul>' +
       '<p>「組分け」のほか、「順番」を決めることもできます。「まとめて」で全員を一度に抽選できます。</p>' +
-      '<p>結果はイベントに1つだけ残ります（あとからイベント画面の「抽選結果」で見られます）。気に入らなければ「再抽選」でやり直せます。再抽選した結果は「決定」を押したときに入れかわり、押さなければ前の結果のままです。「コピー」で結果を LINE などに貼れます。</p>' },
+      '<p>結果はイベントに1つだけ残ります（あとからイベント画面の「組み分け結果」で見られます）。気に入らなければ「再抽選」でやり直せます。再抽選した結果は「決定」を押したときに入れかわり、押さなければ前の結果のままです。「コピー」で結果を LINE などに貼れます。</p>' },
     { t: 'ゲストと会計', b:
       '<p><b>ゲスト</b>：グループにいない人を、そのイベントだけの参加者として加えられます（イベント詳細の「＋ ゲストを追加」）。</p>' +
       '<p><b>会計確認</b>：会費を入れると、参加者ごとの金額が並びます。人ごとに金額を変えることもできます。集金したら「済」を押します。名前を押すと会計の対象を切り替えられ、会計だけの人も追加できます。</p>' },
     { t: 'イベントを確定', b:
-      '<p>イベント詳細のいちばん下の「イベントを確定」を押すと、そのときの参加者・会計・抽選結果を記録として残します。あとでグループやメンバーを変えても、確定したイベントは変わりません。</p>' +
+      '<p>イベント詳細のいちばん下の「イベントを確定」を押すと、そのときの参加者・会計・組み分け結果を記録として残します。あとでグループやメンバーを変えても、確定したイベントは変わりません。</p>' +
       '<p>確定中は内容を変えられません。直したいときは「確定を解除」を押します。</p>' },
     { t: 'データの保存と復元', b:
       '<p>トップの「データを保存」で、全部のデータを1つのファイルに保存できます。機種変更や、万一データが消えたときは「データを復元」でそのファイルを読み込みます。</p>' +
       '<p>ときどき保存しておくと安心です。</p>' },
-    { t: 'イベントにしない抽選', b:
-      '<p>トップのガラポン・あみだくじ・ルーレットのマークを押すと、イベントを作らずにすぐ抽選できます。登録メンバーから参加者を選んで使います。この抽選は記録に残りません。</p>' }
+    { t: 'すぐ抽選（イベントにしない）', b:
+      '<p>トップの「すぐ抽選」のガラポン・あみだくじ・ルーレットのマークを押すと、イベントを作らずにすぐ抽選できます。登録メンバーから参加者を選んで使います。この抽選は記録に残りません。</p>' }
   ];
   function renderGuide() {
     var box = $('guideList');
@@ -2186,7 +2194,7 @@
   function fixEvent() {
     var e = ev(), g = curGroup();
     if (!g || e.fixed) return;
-    if (!window.confirm('このイベントを確定しますか？\n参加者・会計・抽選結果を、今の内容で記録します。\n確定中は内容を変えられません（「確定を解除」で戻せます）。')) return;
+    if (!window.confirm('このイベントを確定しますか？\n参加者・会計・組み分け結果を、今の内容で記録します。\n確定中は内容を変えられません（「確定を解除」で戻せます）。')) return;
     var ids = poolIds().slice();
     feeIds(e).concat(e.ids, (e.draws || []).reduce(function (a, d) { return a.concat(d.ids); }, [])).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
     var people = {};
@@ -2517,7 +2525,7 @@
 
   function renderSetup() {
     var e = ev(), n = selectedIds().length, am = e.method === 'amida';
-    $('setupTitle').textContent = '抽選';
+    $('setupTitle').textContent = '組み分け';
     $('setupGroup').textContent = headLine(curGroup());
     if (!Array.isArray(e.sizes) || e.sizes.length === 0) e.sizes = groupSizes(n); // 初めは自動で分けた人数を入れておく
     renderSizes();
@@ -2647,7 +2655,7 @@
   function renderDraw(animId) {
     var d = ev().draw, allIn = isDone(), done = allIn && d.shown === true, rem = remaining(), am = d.kind === 'amida', rl = d.kind === 'roulette', mn = d.kind === 'manual';
     $('drawEvent').textContent = eventLabel();
-    elTitle.textContent = done ? '抽選結果' : kindName(d.kind);
+    elTitle.textContent = done ? '組み分け結果' : kindName(d.kind);
     document.querySelector('.gp.big').style.display = done || am || rl || mn ? 'none' : '';
     $('amBig').style.display = done || !am ? 'none' : '';
     $('rlBig').style.display = done || !rl ? 'none' : '';
