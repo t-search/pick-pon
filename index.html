@@ -81,6 +81,7 @@
   button.method .mt { display: block; font-size: 18px; }
   button.method .ms { display: block; font-weight: 400; font-size: 14px; color: var(--sub); }
   button.method:disabled { border-left-color: var(--line); }
+  .secHead { font-size: 17px; font-weight: 700; margin: 20px 2px 6px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
   button.link { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--green); font-weight: 400; font-size: 14px; padding: 0 12px; min-height: 36px; }
   button.link:active { background: var(--sel); }
   section > button.link { display: block; margin-bottom: 12px; }
@@ -349,6 +350,9 @@
   .amName .fm { flex: 0 0 auto; margin-left: 1px; font-size: 13px; }
   .amName:not(.done):active { background: var(--sel); }
   .amName.done { color: var(--sub); }
+  .amName.tinted { color: var(--text); border: 2px solid transparent; height: 40px; margin: 2px 0; } /* 組の色の枠（色は JS で付ける） */
+  .amMk.amNo { align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: var(--green); }
+  .amMk .dot { margin: auto; }
   .amRes { height: 44px; display: flex; align-items: center; gap: 3px; padding-left: 4px; font-weight: 700; font-size: 14px; color: var(--sub); white-space: nowrap; }
   .amV { stroke: #9aa39d; stroke-width: 2; }
   .amH { stroke: #9aa39d; stroke-width: 2; }
@@ -398,7 +402,9 @@
   .gp.big { width: 44px; height: 44px; }
   .am.big { display: inline-flex; flex: 0 0 auto; width: 44px; height: 44px; }
   .am.big svg { width: 100%; height: 100%; }
-  #btnBalls, #btnAmida, #btnRoulette { display: flex; align-items: center; gap: 12px; }
+  #btnBalls, #btnAmida, #btnRoulette, #btnManual { display: flex; align-items: center; gap: 12px; }
+  #drawList button.sel { background: var(--sel); border-color: var(--green); }
+  .mn.small { display: inline-flex; width: 30px; height: 30px; } .mn.small svg { width: 100%; height: 100%; }
   button.method .mi { display: inline-flex; flex: 0 0 auto; width: 36px; height: 36px; }
   button.method .mi svg { width: 100%; height: 100%; }
   .gp.small { width: 30px; height: 30px; }
@@ -431,6 +437,15 @@
   .group .no { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
   .group .no .dot { margin-top: 1px; }
   .group .members { flex: 1; word-break: break-all; }
+  .group .members .mv { cursor: pointer; border-radius: 6px; padding: 1px 4px; margin: 0 -4px; }
+  .group .members .mv:active, .group .members .mv.sel { background: var(--sel); }
+  #movePanel { background: var(--card); border: 2px solid var(--green); border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; }
+  #movePanel[hidden], #moveHint[hidden] { display: none; }
+  .moveTitle { font-weight: 700; margin-bottom: 8px; }
+  .moveBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .moveBtns button { display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 40px; padding: 4px 12px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
+  .moveBtns button:disabled { opacity: .35; }
+  body.evFixed #moveHint, body.evFixed #movePanel { display: none !important; }
 
   #toast {
     position: fixed;
@@ -576,6 +591,18 @@
   body.evFixed #btnFeeAllOn, body.evFixed #btnFeeAllOff, body.evFixed #btnFeeAdd, body.evFixed #feeAddPanel,
   body.evFixed #pastList .del, body.evFixed #btnDecide, body.evFixed #btnSave, body.evFixed #btnRedo, body.evFixed #groupBox .mark, body.evFixed #homeMsg, body.evFixed #viewFee .hint { display: none !important; }
   body.evFixed #memberList, body.evFixed #feeList, body.evFixed #groupBox { pointer-events: none; }
+  /* プレミアム */
+  #btnPremium { width: 100%; margin-top: 10px; background: #fff; color: var(--green); border-color: var(--line); }
+  #btnPremium:active { background: var(--sel); }
+  .premKey { font-family: Menlo, Consolas, monospace; font-size: 18px; letter-spacing: .06em; padding: 10px 12px; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; margin: 4px 0 8px; user-select: all; -webkit-user-select: all; }
+  .premLeft { font-weight: 700; }
+  .premNote { font-size: 12px !important; color: var(--sub) !important; }
+  #btnPremBuy { width: 100%; margin: 10px 0 6px; }
+  #btnPremCopy { margin-top: 6px; background: #fff; color: var(--green); border: 1px solid var(--line); border-radius: 10px; min-height: 40px; padding: 6px 16px; font-weight: 700; }
+  #btnPremCopy:active { background: var(--sel); }
+  .premWait { font-size: 13px; color: var(--text); background: var(--sel); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .premWait[hidden], #premOn[hidden], #premOff[hidden] { display: none; }
+  .rosterMsg a, .rosterMsg button.link { color: var(--green); font-weight: 700; }
   /* ガイド */
 
   .gCard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
@@ -603,6 +630,7 @@
     <button id="btnGroups" type="button">グループ一覧/グループ追加</button>
     <button id="btnPeople" type="button">メンバー一覧/メンバー追加</button>
     <button id="btnGuide" type="button">操作ガイド</button>
+    <button id="btnPremium" type="button">プレミアム</button>
     <div class="dataRow">
       <button id="btnExport" type="button">データを保存</button>
       <button id="btnImport" type="button">データを復元</button>
@@ -611,13 +639,46 @@
     <div class="hint dataHint">保存したファイルで、データの復元や機種変更ができます</div>
   </section>
 
+  <!-- プレミアム -->
+  <section id="viewPremium" hidden>
+    <button id="btnPremiumBack" class="link" type="button">← 戻る</button>
+    <div class="pageTitle">プレミアム</div>
+    <div class="gCard" id="premOn" hidden>
+      <h3>プレミアムは有効です</h3>
+      <p>「名簿の画像から読み込む」が使えます。</p>
+      <p class="gSub">プレミアムキー</p>
+      <div class="premKey" id="premKey"></div>
+      <p class="premLeft" id="premLeft"></p>
+      <p class="premNote">機種変更のときは、新しい端末でこのキーを入れるか、「データを保存」したファイルで復元してください。キーは控えておいてください。</p>
+      <button id="btnPremCopy" type="button">キーをコピー</button>
+    </div>
+    <div id="premOff" hidden>
+      <div class="gCard first">
+        <h3>名簿の画像から読み込む</h3>
+        <p>紙の名簿を撮った写真から、名前を読み取ってグループやメンバー一覧に加えられます。</p>
+        <ul><li>買い切り 500円</li><li>1か月に50回まで読み込めます</li></ul>
+        <div class="premWait" id="premWait" hidden>お支払いの確認中です。支払いが済んでいれば、まもなく有効になります。<button id="btnPremClaim" class="link" type="button">確認する</button></div>
+        <button id="btnPremBuy" class="primary" type="button">購入する（500円）</button>
+        <p class="premNote">支払いページ（Stripe）が開きます。支払いが済んだら Pick Pon に戻ってください。自動で有効になります。</p>
+      </div>
+      <div class="gCard">
+        <h3>キーをお持ちの方</h3>
+        <div class="addRow">
+          <input id="premKeyIn" type="text" placeholder="PP-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+          <button id="btnPremKey" type="button">登録</button>
+        </div>
+        <div class="fieldMsg" id="premMsg"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ガイド -->
   <section id="viewGuide" hidden>
     <button id="btnGuideBack" class="link" type="button">← 戻る</button>
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.06c</div>
+    <div class="appVer">ver 2026.12.06d</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -691,7 +752,7 @@
     </div>
     <div class="row2">
       <button id="btnNext" class="primary" type="button">抽選</button>
-      <button id="btnResults" class="primary" type="button">抽選結果一覧</button>
+      <button id="btnResults" class="primary" type="button">抽選結果</button>
     </div>
     <button id="btnFee" class="primary" type="button">会計確認</button>
     <div id="fixBox" hidden>
@@ -757,17 +818,15 @@
     <button id="btnMethodBack" class="link" type="button">← 戻る</button>
     <div class="pageTitle">抽選方法をえらぶ</div>
     <div class="sub" id="methodGroup"></div>
-    <button class="method" id="btnBalls" type="button"><span class="mi" id="gpIcon"></span><span class="mt">ガラポン</span></button>
-    <button class="method" id="btnAmida" type="button"><span class="mi" id="amIcon"></span><span class="mt">あみだくじ</span></button>
-    <button class="method" id="btnRoulette" type="button"><span class="mi" id="rlIcon"></span><span class="mt">ルーレット</span></button>
   </section>
 
   <!-- ③ 準備（組の人数の確認） -->
   <section id="viewMembers" hidden>
     <button id="btnSetupBack" class="link" type="button">← 戻る</button>
-    <div class="pageTitle" id="setupTitle">ガラポン</div>
+    <div class="pageTitle" id="setupTitle">抽選</div>
     <div class="sub" id="setupGroup"></div>
     <div id="summary"></div>
+    <div class="secHead">組数を決める</div>
     <label class="title" for="groupCount">組数</label>
     <div class="countRow"><input id="groupCount" class="textIn" type="number" inputmode="numeric" min="0" step="1" enterkeyhint="done"><span>組</span><button id="btnOrder" type="button" aria-pressed="false">順番</button></div>
     <div id="sizeArea">
@@ -775,7 +834,13 @@
       <ul id="sizeList"></ul>
     </div>
     <div id="sizeMsg"></div>
-    <button id="btnStart" class="primary" type="button">ガラポンを始める</button>
+    <button id="btnStart" class="primary" type="button" hidden>抽選を始める</button>
+    <div class="secHead">抽選方法を選ぶ</div>
+    <div id="methodMsg" class="hint"></div>
+    <button class="method" id="btnBalls" type="button"><span class="mi" id="gpIcon"></span><span class="mt">ガラポン</span></button>
+    <button class="method" id="btnAmida" type="button"><span class="mi" id="amIcon"></span><span class="mt">あみだくじ</span></button>
+    <button class="method" id="btnRoulette" type="button"><span class="mi" id="rlIcon"></span><span class="mt">ルーレット</span></button>
+    <button class="method" id="btnManual" type="button"><span class="mi" id="mnIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="4" y="4" width="56" height="56" rx="10" fill="var(--sel)"/><path d="M22 50 L14 36 Q12 32 16 31 Q19 30 21 34 L24 39 L24 15 Q24 11 27.5 11 Q31 11 31 15 L31 30 L31 12 Q31 8 34.5 8 Q38 8 38 12 L38 30 L38 15 Q38 11 41.5 11 Q45 11 45 15 L45 31 L45 21 Q45 17 48 17 Q51 17 51 21 L51 38 Q51 50 40 55 L28 55 Q24 54 22 50 Z" fill="#fff" stroke="#17523a" stroke-width="3" stroke-linejoin="round"/></svg></span><span class="mt">手動（幹事さんお任せ）</span></button>
   </section>
 
   <!-- ④ 抽選 -->
@@ -789,11 +854,17 @@
     <ul id="drawList"></ul>
     <div id="amida" hidden></div>
     <div id="groups"></div>
+    <div id="moveHint" class="hint" hidden></div>
+    <div id="movePanel" hidden>
+      <div id="moveTitle" class="moveTitle"></div>
+      <div id="moveBtns" class="moveBtns"></div>
+      <button id="btnMoveCancel" class="link" type="button">やめる</button>
+    </div>
     <div id="rowDone" hidden>
       <button id="btnDecide" class="secondary" type="button" aria-pressed="false">決定</button>
       <div class="row">
-        <button id="btnSave" class="secondary" type="button">保存</button>
         <button id="btnRedo" class="secondary" type="button">再抽選</button>
+        <button id="btnSave" class="primary" type="button">決定</button>
       </div>
     </div>
   </section>
@@ -884,12 +955,14 @@
   // event.fixed: 確定したときの写し { at: 確定した日, group: { id, name, members: [人の id] }, people: { id: { name, f } } } or null
   //              確定したイベントは、この写しだけで表示する（あとでグループやメンバーを変えても記録は変わらない）
   // gone:     メンバー一覧から削除した人（イベントの記録に名前を残すためだけに取っておく。一覧・グループには出ない）
-  var data = { v: DATA_VERSION, people: [], groups: [], events: [], cur: null, nextId: 1, gone: [] };
+  // premium:  { key: プレミアムキー（無ければ ''）, ref: 購入の受付番号（支払いの確認待ちのとき） }
+  var data = { v: DATA_VERSION, people: [], groups: [], events: [], cur: null, nextId: 1, gone: [], premium: { key: '', ref: '' } };
   var editId = null;       // 編集中のグループ（保存しない）
   var editMemberId = null; // 編集中のメンバー（保存しない）
   var draft = null;        // 「＋ グループを追加」で開いた、まだ何も入力されていないグループ（保存しない）
   var panelOpen = null;    // グループの一覧を開いているか（null = まだ選んでいなければ開く。保存しない）
   var pickOpen = false;    // 「登録済みの名前から選ぶ」を開いているか（保存しない）
+  var premOpen = false;   // プレミアムの画面を開いているか（保存しない）
   var guideOpen = false;  // ガイドを開いているか（保存しない）
   var histOpen = false;    // イベント履歴を開いているか（保存しない）
   var groupsOpen = false;  // グループ一覧を開いているか（保存しない）
@@ -1061,7 +1134,7 @@
   function readDraw(d) {
     if (!d || !Array.isArray(d.sizes) || !Array.isArray(d.ids) || !Array.isArray(d.picked)) return null;
     var total = 0, ok = true, seenId = {};
-    d.sizes.forEach(function (n) { if (!(n > 0) || n !== Math.floor(n)) ok = false; total += n; });
+    d.sizes.forEach(function (n) { if (!(n >= 0) || n !== Math.floor(n)) ok = false; total += n; });
     d.ids.forEach(function (id) { if (typeof id !== 'number' || seenId[id]) ok = false; seenId[id] = true; });
     if (!ok || total !== d.ids.length || d.ids.length === 0) return null;
     var used = d.sizes.map(function () { return 0; }), seen = {};
@@ -1084,6 +1157,8 @@
     if (d.no > 0) out.no = Math.floor(d.no); // 「◯回目」の番号（削除しても変えない）
     if (d.fromList === true) { out.fromList = true; out.listNo = Number(d.listNo) || 0; } // 抽選結果の一覧から開いたもの
     if (d.kind === 'roulette') out.kind = 'roulette';
+    if (d.kind === 'manual') out.kind = 'manual'; // 抽選しないで手で分ける
+    if (d.manual === true) out.manual = true; // 結果を手で変えた
     // あみだくじ：横線と下の結果の並び
     if (d.kind === 'amida') {
       var n = d.ids.length, rows = Number(d.rows), okA = rows > 0 && rows === Math.floor(rows) && Array.isArray(d.bars) && Array.isArray(d.bottom) && d.bottom.length === n;
@@ -1114,6 +1189,21 @@
     return d && d.picked.length === d.ids.length ? [d] : [];
   }
 
+  // 結果は1つだけ：前の版で2つ以上あれば「決定」にしたもの、なければ最後のものを残す
+  function oneDraw(list, decidedId) {
+    if (list.length <= 1) return list;
+    var dec = list.filter(function (d) { return d.id === decidedId; });
+    return dec.length ? dec : [list[list.length - 1]];
+  }
+  // 全員の結果を出したら、それをイベントの結果にする（前の結果と置きかえ。すぐ抽選は残さない）
+  function keepResult() {
+    var e = ev(), d = e.draw;
+    if (!d || e.quick || d.savedId || d.picked.length !== d.ids.length) return;
+    d.savedId = d.id;
+    var c = JSON.parse(JSON.stringify(d)); delete c.savedId; delete c.fromList; delete c.listNo; c.shown = true;
+    e.lastNo = (e.lastNo || 0) + 1; c.no = e.lastNo;
+    e.draws = [c]; e.decidedId = c.id;
+  }
   // 番号のない回（前の版のデータ）には、古い順に番号を付ける
   function numberDraws(list, x) {
     var max = Number(x.lastNo) || 0;
@@ -1144,11 +1234,12 @@
       (Array.isArray(x.ids) ? x.ids : []).forEach(function (id) {
         if (typeof id === 'number' && !has[id] && known(id)) { has[id] = true; ids.push(id); }
       });
+      var dr = oneDraw(numberDraws(readDraws(x), x), x.decidedId); // 結果はイベントに1つだけ
       var e = {
         id: Number(x.id) || 0, name: str(x.name), date: isDate(x.date) ? x.date : '',
         created: isDate(x.created) ? x.created : today(), groupId: g ? g.id : null, all: !g && x.all === true, groupName: str(x.groupName), ids: ids,
-        step: STEPS.indexOf(x.step) >= 0 ? x.step : 'info', method: ['balls', 'amida', 'roulette'].indexOf(x.method) >= 0 ? x.method : null, draw: readDraw(x.draw),
-        draws: numberDraws(readDraws(x), x), decidedId: typeof x.decidedId === 'number' ? x.decidedId : null,
+        step: STEPS.indexOf(x.step) >= 0 && x.step !== 'results' ? x.step : 'info', method: ['balls', 'amida', 'roulette', 'manual'].indexOf(x.method) >= 0 ? x.method : null, draw: readDraw(x.draw),
+        draws: dr, decidedId: dr.length ? dr[0].id : null,
         lastNo: Math.max(Number(x.lastNo) || 0, 0),
         fee1: money(x.fee1), fee2: money(x.fee2), pay: readPay(x.pay),
         feeOnly: (Array.isArray(x.feeOnly) ? x.feeOnly : []).filter(function (id, i, a) { return typeof id === 'number' && known(id) && a.indexOf(id) === i; }),
@@ -1196,6 +1287,10 @@
     stripOn();
   }
 
+  function readPremium(d) {
+    var p = d && d.premium;
+    data.premium = { key: p && typeof p.key === 'string' ? p.key : '', ref: p && typeof p.ref === 'string' ? p.ref : '' };
+  }
   function loadData() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -1208,6 +1303,7 @@
         data.nextId = Math.max(Number(d.nextId) || 1, data.nextId);
         readEvents(d);
         dropOrphans();
+        readPremium(d);
         return;
       }
       // ここから下は古いデータの引き継ぎ
@@ -1414,6 +1510,18 @@
       // 名前の左のあみだマーク（引いたあとは空けておく）
       var mk = document.createElement('span'); mk.className = 'amMk'; if (g < 0) mk.innerHTML = AM_SVG; b.appendChild(mk);
       var nt = document.createElement('span'); nt.className = 'nmT'; nt.textContent = memberName(id); b.appendChild(nt); addFm(b, person(id));
+      // 結果が出た人は、名前の枠を組の色にする（線が伸びている間は色を付けない＝答えが先に分からないように）
+      if (g >= 0) {
+        var paint = (function (bt, mkEl, gg) { return function () {
+          if (d.order) { mkEl.textContent = circled(gg + 1); mkEl.className = 'amMk amNo'; return; }
+          var hx = colorOf(gg).hex;
+          mkEl.appendChild(dot(gg));
+          bt.classList.add('tinted');
+          bt.style.background = hx === '#ffffff' ? '#fff' : hx + '33'; // 組の色をうすく
+          bt.style.borderColor = hx === '#ffffff' ? '#bbb' : hx;
+        }; })(b, mk, g);
+        if (anim(id)) setTimeout(paint, 1600); else paint();
+      }
       b.setAttribute('aria-label', memberName(id) + (g >= 0 ? '（' + unitText(g, d) + '）' : 'を引く'));
       b.addEventListener('click', function () { if (groupOf(id) >= 0) return; pickOne(id); saveData(); renderDraw(id); });
       left.appendChild(b);
@@ -1577,14 +1685,63 @@
   function ones(n) { var a = []; for (var i = 0; i < n; i++) a.push(1); return a; }
 
   function groupsByName() {
+    return groupsById().map(function (ids) { return ids.map(memberName); });
+  }
+  function groupsById() {
     var groups = ev().draw.sizes.map(function () { return []; });
-    ev().draw.picked.forEach(function (p) { groups[p[1]].push(memberName(p[0])); });
+    ev().draw.picked.forEach(function (p) { groups[p[1]].push(p[0]); });
     return groups;
+  }
+  // ---- 抽選の結果を手で変える（組分け：別の組へ移す／順番：その番号の人と入れ替える） ----
+  var moveId = null;
+  function openMove(id) {
+    var d = ev().draw, cur = groupOf(id), filling = d.kind === 'manual' && !(isDone() && d.shown), rem = remaining();
+    moveId = id;
+    $('moveTitle').textContent = memberName(id) + (d.order ? ' を何番にしますか？' : cur < 0 ? ' をどの組に入れますか？' : ' をどの組に移しますか？');
+    var box = $('moveBtns'); box.textContent = '';
+    d.sizes.forEach(function (n, g) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (!d.order) b.appendChild(dot(g));
+      b.appendChild(document.createTextNode(unitText(g, d) + (filling && !d.order ? '（あと' + rem[g] + '人）' : '')));
+      // 手動で入れているあいだは、人数がいっぱいの組は選べない（順番は、入れ替えになるので選べる）
+      b.disabled = g === cur || (filling && rem[g] <= 0 && (cur < 0 || !d.order));
+      b.addEventListener('click', function () { moveTo(id, g); });
+      box.appendChild(b);
+    });
+    $('movePanel').hidden = false;
+    renderDraw();
+    try { $('movePanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e1) {}
+  }
+  function closeMove() { moveId = null; $('movePanel').hidden = true; }
+  function moveTo(id, g) {
+    var e = ev(), d = e.draw;
+    if (e.fixed) return;
+    var cur = groupOf(id);
+    if (cur === g) { closeMove(); renderDraw(); return; }
+    var filling = d.kind === 'manual' && !(isDone() && d.shown);
+    if (cur < 0 || (filling && !d.order)) { // 手動で入れているあいだ：まだの人を入れる／入れた人を空きのある組へ（各組の人数は変えない）
+      if (!filling || remaining()[g] <= 0) { closeMove(); renderDraw(); return; }
+      if (cur < 0) d.picked.push([id, g]); else d.picked.forEach(function (p) { if (p[0] === id) p[1] = g; });
+      closeMove(); saveData(); renderDraw();
+      return;
+    }
+    if (d.order) {
+      // 順番：その番号の人と入れ替える
+      d.picked.forEach(function (p) { if (p[1] === g) p[1] = cur; else if (p[0] === id) p[1] = g; });
+    } else {
+      d.picked.forEach(function (p) { if (p[0] === id) p[1] = g; });
+      d.sizes = d.sizes.map(function (n, k) { return d.picked.filter(function (p) { return p[1] === k; }).length; }); // 組の人数を数え直す
+    }
+    if (d.kind !== 'manual') d.manual = true;
+    // 保存済みの結果なら、一覧の方も同じに直す
+    if (d.savedId) e.draws.forEach(function (x) { if (x.id === d.savedId) { x.picked = d.picked.map(function (p) { return [p[0], p[1]]; }); x.sizes = d.sizes.slice(); x.manual = true; } });
+    closeMove(); saveData(); renderDraw();
+    toast(memberName(id) + ' を' + unitText(g, d) + (d.order ? 'にしました' : 'に移しました'));
   }
 
   function resultText() {
     var d = ev().draw, label = eventLabel();
-    var dec = d.savedId && ev().decidedId === d.savedId ? '（決定）' : '';
+    var dec = '';
     var lines = ['【' + (label ? label + ' ' : '') + (d.order ? '順番' : '組み分け') + dec + '】'];
     groupsByName().forEach(function (g, i) { lines.push(unitText(i, d) + (d.order ? ' ' : '：') + g.join('、')); });
     return lines.join('\n');
@@ -1592,7 +1749,7 @@
 
   // ---- 画面 ----
   var $ = function (id) { return document.getElementById(id); };
-  var VIEWS = { guide: $('viewGuide'), results: $('viewResults'), people: $('viewPeople'), groups: $('viewGroups'), fee: $('viewFee'), list: $('viewList'), history: $('viewHistory'), home: $('viewHome'), edit: $('viewEdit'), member: $('viewMember'), method: $('viewMethod'), setup: $('viewMembers'), draw: $('viewDraw') };
+  var VIEWS = { premium: $('viewPremium'), guide: $('viewGuide'), results: $('viewResults'), people: $('viewPeople'), groups: $('viewGroups'), fee: $('viewFee'), list: $('viewList'), history: $('viewHistory'), home: $('viewHome'), edit: $('viewEdit'), member: $('viewMember'), method: $('viewMethod'), setup: $('viewMembers'), draw: $('viewDraw') };
   var elNew = $('newName'), elAddMsg = $('addMsg'), elList = $('memberList');
   var elSummary = $('summary'), elStart = $('btnStart'), elEvent = $('eventName'), elDate = $('eventDate');
   var elGroupName = $('groupName'), elEditList = $('editList');
@@ -1616,6 +1773,7 @@
   }
 
   function screen() {
+    if (premOpen) return 'premium'; // どの画面からでも開ける（戻ると元の画面）
     if (editId !== null && editGroup()) return memberById(editGroup(), editMemberId) ? 'member' : 'edit';
     if (editId === null && editMemberId !== null && person(editMemberId)) return 'member'; // メンバー一覧から開いたとき
     var e = ev();
@@ -1624,8 +1782,7 @@
     if (e.step === 'fee' && feeIds(e).length > 0) return 'fee';
     if (e.step === 'results') return 'results';
     if (curGroup() && selectedIds().length >= MIN_PLAYERS) {
-      if (e.step === 'setup' && ['balls', 'amida', 'roulette'].indexOf(e.method) >= 0) return 'setup';
-      if (e.step === 'method') return 'method';
+      if (e.step === 'setup' || e.step === 'method') return 'setup'; // 組数と抽選方法を1つの画面で決める
     }
     return 'home';
   }
@@ -1642,8 +1799,9 @@
     d.addEventListener('click', function () { startQuick(x[2]); });
     $('topMarks').appendChild(d);
   });
-  function kindName(k) { return k === 'amida' ? 'あみだくじ' : k === 'roulette' ? 'ルーレット' : 'ガラポン'; }
-  function kindOfDraw(d) { return d && (d.kind === 'amida' || d.kind === 'roulette') ? d.kind : 'balls'; }
+  function kindName(k) { return k === 'amida' ? 'あみだくじ' : k === 'roulette' ? 'ルーレット' : k === 'manual' ? '手動' : 'ガラポン'; }
+  function kindOfDraw(d) { return d && (d.kind === 'amida' || d.kind === 'roulette' || d.kind === 'manual') ? d.kind : 'balls'; }
+  var MN_SVG = $('mnIcon').innerHTML; // 手動のマーク
   $('restMark').innerHTML = GP_SVG;
   $('gpIcon').innerHTML = GP_SVG; $('amIcon').innerHTML = AM_SVG; // 抽選方法のボタンにもマーク
 
@@ -1702,6 +1860,67 @@
     });
   }
 
+  // ---- プレミアム（名簿の画像から読み込む）：Stripe で購入 → Worker がキーを発行 ----
+  // 購入の流れ：受付番号(ref)を作って支払いページへ渡す → 支払いが済むと Stripe が Worker に知らせ、Worker がキーを作る
+  // → アプリに戻ったら、受付番号でキーを受け取る（iPhone では支払いページが別の画面で開くため、こうして受け渡す）
+  var PREMIUM_ON = false; // プレミアムの販売を始めるまで false（ボタンを出さず、名簿読み込みはキーなしで使える）
+  var PAY_URL = 'https://buy.stripe.com/test_00w3cn2Tw78H87V8KNd7q00'; // テスト用の支払いページ（本番に切り替えるときに差し替え）
+  function premKey() { return (data.premium && data.premium.key) || ''; }
+  function newRef() {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', s = '', b = new Uint8Array(24);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    for (var i = 0; i < b.length; i++) s += A[b[i] % A.length];
+    return s;
+  }
+  function premPost(path, body) {
+    return fetch(ROSTER_URL.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  var claiming = false;
+  function claimPremium(quiet) {
+    var ref = data.premium && data.premium.ref;
+    if (!PREMIUM_ON || !ref || premKey() || claiming) return;
+    claiming = true;
+    premPost('/claim', { ref: ref }).then(function (d) {
+      claiming = false;
+      if (d && d.key) {
+        data.premium = { key: d.key, ref: '' }; saveData();
+        toast('プレミアムが有効になりました');
+        if (screen() === 'premium') renderPremium();
+      } else if (!quiet) toast('まだ支払いが確認できません。少し待ってからもう一度押してください');
+    }).catch(function () { claiming = false; if (!quiet) toast('通信できませんでした'); });
+  }
+  function renderPremium() {
+    var k = premKey();
+    $('premOn').hidden = !k; $('premOff').hidden = !!k;
+    if (k) {
+      $('premKey').textContent = k; $('premLeft').textContent = '';
+      premPost('/check', { key: k }).then(function (d) {
+        if (d && d.ok) $('premLeft').textContent = '今月あと ' + d.left + ' 回読み込めます（毎月 ' + d.limit + ' 回）';
+        else $('premLeft').textContent = 'このキーは確認できませんでした';
+      }).catch(function () {});
+    } else {
+      $('premWait').hidden = !(data.premium && data.premium.ref);
+      claimPremium(true);
+    }
+  }
+  function buyPremium() {
+    if (!data.premium.ref) { data.premium.ref = newRef(); saveData(); }
+    var url = PAY_URL + '?client_reference_id=' + encodeURIComponent(data.premium.ref) + '&locale=ja';
+    var w = window.open(url, '_blank');
+    if (!w) location.href = url; // 新しい画面が開けないとき
+    renderPremium();
+  }
+  function enterPremiumKey() {
+    var el = $('premKeyIn'), v = trim(el.value).toUpperCase().replace(/\s+/g, '');
+    if (!v) { $('premMsg').textContent = 'キーを入れてください'; return; }
+    $('premMsg').textContent = '確認中です…';
+    premPost('/check', { key: v }).then(function (d) {
+      if (d && d.ok) { data.premium = { key: d.key, ref: '' }; saveData(); el.value = ''; $('premMsg').textContent = ''; toast('プレミアムが有効になりました'); renderPremium(); }
+      else $('premMsg').textContent = 'このキーは確認できませんでした。入力をお確かめください';
+    }).catch(function () { $('premMsg').textContent = '通信できませんでした'; });
+  }
+
   // ---- ガイド（項目は GUIDE に書く。b は HTML） ----
   var GUIDE = [
     { t: 'はじめに：ホーム画面に追加', first: true, b:
@@ -1720,9 +1939,9 @@
       '<ul><li>名簿は真上から、字が大きく写るように撮ってください</li><li>読み取った名前は「編集」で直し、「追加」で1人ずつ加えます。いらない名前は「削除」</li><li>すでにいる人は「所属済み」「登録済み」と表示され、重ねて登録されません</li><li>1回に読み込めるのは100人までです</li></ul>' },
     { t: '抽選のしかた', b:
       '<p>参加者を3人以上にして「抽選」を押し、方法を選びます。</p>' +
-      '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li></ul>' +
+      '<ul><li><b>ガラポン</b>：名前を押すたびに球が出て、組が決まります</li><li><b>あみだくじ</b>：線をたどって組が決まります</li><li><b>ルーレット</b>：ルーレットが回って組が決まります</li><li><b>手動</b>：抽選しないで、名前を押して入れる組を自分で選びます</li></ul>' +
       '<p>「組分け」のほか、「順番」を決めることもできます。「まとめて」で全員を一度に抽選できます。</p>' +
-      '<p>結果は「保存」で抽選結果一覧に残し、使う結果を開いて「決定」します。「コピー」で結果を LINE などに貼れます。</p>' },
+      '<p>結果はイベントに1つだけ残ります（あとからイベント画面の「抽選結果」で見られます）。気に入らなければ「再抽選」でやり直し、よければ「決定」でイベントの画面に戻ります。名前を押すと、組（順番）を手で変えられます。「コピー」で結果を LINE などに貼れます。</p>' },
     { t: 'ゲストと会計', b:
       '<p><b>ゲスト</b>：グループにいない人を、そのイベントだけの参加者として加えられます（イベント詳細の「＋ ゲストを追加」）。</p>' +
       '<p><b>会計確認</b>：会費を入れると、参加者ごとの金額が並びます。人ごとに金額を変えることもできます。集金したら「済」を押します。名前を押すと会計の対象を切り替えられ、会計だけの人も追加できます。</p>' },
@@ -1883,8 +2102,13 @@
       function fail(t) { busy = false; el('Roster').disabled = false; msg(t, true); render(); }
       shrinkPhoto(file, function (b64) {
         if (!b64) { fail('この画像は開けませんでした'); return; }
-        fetch(ROSTER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: b64, type: 'image/jpeg' }) })
-          .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        fetch(ROSTER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: b64, type: 'image/jpeg', key: premKey() }) })
+          .then(function (r) {
+            if (r.status === 402) throw new Error('nokey');
+            if (r.status === 429) throw new Error('limit');
+            if (!r.ok) throw new Error('http ' + r.status);
+            return r.json();
+          })
           .then(function (d) {
             var seen = {};
             cand = (d.names || []).map(cleanName)
@@ -1898,10 +2122,24 @@
             else msg('');
             render();
           })
-          .catch(function () { fail('読み取れませんでした。通信状態を確かめて、もう一度お試しください'); });
+          .catch(function (er) {
+            if (er && er.message === 'nokey') fail('プレミアムキーが確認できませんでした。プレミアムの画面でキーをお確かめください');
+            else if (er && er.message === 'limit') fail('今月の読み込み回数（50回）を使い切りました。来月からまた使えます');
+            else fail('読み取れませんでした。通信状態を確かめて、もう一度お試しください');
+          });
       });
     }
-    el('Roster').addEventListener('click', function () { if (busy) return; el('RosterFile').value = ''; el('RosterFile').click(); });
+    el('Roster').addEventListener('click', function () {
+      if (busy) return;
+      if (PREMIUM_ON && !premKey()) { // プレミアム機能：キーがなければ案内だけ
+        cand = []; readN = 0; msg('');
+        var m = el('RosterMsg'); m.classList.remove('err'); m.textContent = 'プレミアム機能です。';
+        var a = document.createElement('button'); a.type = 'button'; a.className = 'link'; a.textContent = 'プレミアムについて見る';
+        a.addEventListener('click', function () { premOpen = true; go(); });
+        m.appendChild(a); render(); return;
+      }
+      el('RosterFile').value = ''; el('RosterFile').click();
+    });
     el('RosterFile').addEventListener('change', function () { read(this.files && this.files[0]); });
     return { reset: reset };
   }
@@ -2241,6 +2479,8 @@
     elSummary.className = warn ? 'warn' : '';
     $('sizeMsg').textContent = smsg;
     elStart.disabled = !ok;
+    ['btnBalls', 'btnAmida', 'btnRoulette', 'btnManual'].forEach(function (b) { $(b).disabled = !ok; }); // 組数・人数が合っていれば押せる
+    $('methodMsg').textContent = ok ? '' : '組数と人数を決めてから選んでください';
     return ok;
   }
 
@@ -2277,9 +2517,7 @@
 
   function renderSetup() {
     var e = ev(), n = selectedIds().length, am = e.method === 'amida';
-    var kn = kindName(e.method === 'balls' ? 'balls' : e.method);
-    $('setupTitle').textContent = kn;
-    elStart.textContent = kn + 'を始める';
+    $('setupTitle').textContent = '抽選';
     $('setupGroup').textContent = headLine(curGroup());
     if (!Array.isArray(e.sizes) || e.sizes.length === 0) e.sizes = groupSizes(n); // 初めは自動で分けた人数を入れておく
     renderSizes();
@@ -2407,13 +2645,13 @@
 
   // ④ 抽選
   function renderDraw(animId) {
-    var d = ev().draw, allIn = isDone(), done = allIn && d.shown === true, rem = remaining(), am = d.kind === 'amida', rl = d.kind === 'roulette';
+    var d = ev().draw, allIn = isDone(), done = allIn && d.shown === true, rem = remaining(), am = d.kind === 'amida', rl = d.kind === 'roulette', mn = d.kind === 'manual';
     $('drawEvent').textContent = eventLabel();
-    elTitle.textContent = done ? (d.fromList ? d.listNo + '回目　' + kindName(d.kind) : '抽選結果') : kindName(d.kind);
-    document.querySelector('.gp.big').style.display = done || am || rl ? 'none' : '';
+    elTitle.textContent = done ? '抽選結果' : kindName(d.kind);
+    document.querySelector('.gp.big').style.display = done || am || rl || mn ? 'none' : '';
     $('amBig').style.display = done || !am ? 'none' : '';
     $('rlBig').style.display = done || !rl ? 'none' : '';
-    $('restMark').innerHTML = am ? AM_SVG : rl ? RL_SVG : GP_SVG; // ボタンのマークも抽選方法に合わせる
+    $('restMark').innerHTML = am ? AM_SVG : rl ? RL_SVG : mn ? MN_SVG : GP_SVG; // ボタンのマークも抽選方法に合わせる
     elTitle.classList.toggle('big', !done); // マークに合わせて大きく
     elTitle.classList.toggle('am', am || rl); // 「あみだくじ」「ルーレット」は文字が多いので少し小さく
 
@@ -2431,7 +2669,7 @@
     elDrawList.hidden = done || am;
     $('amida').hidden = done || !am;
     $('wheelBox').hidden = done || !rl;
-    $('gpBox').hidden = done || rl || am;
+    $('gpBox').hidden = done || rl || am || mn;
     if (d.picked.length === 0) $('gpBall').setAttribute('visibility', 'hidden');
     if (rl && !done) renderWheel(d);
     if (am && !done) renderAmida(d, animId);
@@ -2445,8 +2683,14 @@
       var name = document.createElement('span');
       name.className = 'name'; name.textContent = memberName(id); addFm(name, person(id));
       b.appendChild(name);
+      if (mn) { // 手動：名前を押して、入れる組（番号）を選ぶ
+        var pidM = id;
+        b.addEventListener('click', function () { if (moveId === pidM) { closeMove(); renderDraw(); } else openMove(pidM); });
+        b.setAttribute('aria-label', memberName(id) + (g >= 0 ? '（' + unitText(g, d) + '）を変える' : 'の組を選ぶ'));
+        if (moveId === id) b.classList.add('sel');
+      }
       if (g >= 0) {
-        b.className = 'done';
+        b.className = 'done' + (mn && moveId === id ? ' sel' : '');
         var res = document.createElement('span');
         res.className = 'res';
         if (!d.order) res.appendChild(dot(g));
@@ -2454,11 +2698,13 @@
         b.appendChild(res);
       } else {
         // 右はしのガラポンマーク（行のどこを押しても抽選）
-        var mk = document.createElement('span'); mk.className = 'gp small';
-        mk.innerHTML = rl ? RL_SVG : GP_SVG;
+        var mk = document.createElement('span'); mk.className = mn ? 'mn small' : 'gp small';
+        mk.innerHTML = rl ? RL_SVG : mn ? MN_SVG : GP_SVG;
         b.appendChild(mk);
-        b.setAttribute('aria-label', memberName(id) + 'を抽選');
-        b.addEventListener('click', function () { if (rl) spinFor(id); else spinGP(id); });
+        if (!mn) {
+          b.setAttribute('aria-label', memberName(id) + 'を抽選');
+          b.addEventListener('click', function () { if (rl) spinFor(id); else spinGP(id); });
+        }
       }
       li.appendChild(b); elDrawList.appendChild(li);
     });
@@ -2472,26 +2718,43 @@
         if (!d.order) no.appendChild(dot(g));
         no.appendChild(document.createTextNode(unitText(g, d)));
         var mem = document.createElement('div'); mem.className = 'members';
-        names.forEach(function (nm) { var r = document.createElement('div'); r.textContent = nm; mem.appendChild(r); }); // 名前は縦に並べる
+        var idsG = groupsById()[g];
+        names.forEach(function (nm, k) { // 名前は縦に並べる（押すと組を変えられる）
+          var r = document.createElement('div'); r.textContent = nm;
+          if (!ev().fixed) {
+            var pid = idsG[k];
+            r.className = 'mv' + (moveId === pid ? ' sel' : ''); r.setAttribute('role', 'button'); r.setAttribute('tabindex', '0');
+            r.addEventListener('click', function () { if (moveId === pid) { closeMove(); renderDraw(); } else openMove(pid); });
+          }
+          mem.appendChild(r);
+        });
         row.appendChild(no); row.appendChild(mem); elGroups.appendChild(row);
       });
     }
+    $('moveHint').hidden = !done && !mn;
+    $('moveHint').textContent = !done ? (d.order ? '名前を押して、何番にするか選んでください' : '名前を押して、入れる組を選んでください')
+      : d.order ? '名前を押すと、順番を入れ替えられます' : '名前を押すと、別の組に移せます';
+    // 手動で入れているあいだは、説明と選ぶボタンを名前の上に出す
+    var vd = $('viewDraw');
+    if (mn && !done) { vd.insertBefore($('moveHint'), elDrawList); vd.insertBefore($('movePanel'), elDrawList); }
+    else { vd.insertBefore($('moveHint'), $('rowDone')); vd.insertBefore($('movePanel'), $('rowDone')); }
+    if (!done && !mn) closeMove();
     // 全員決まったら、まず一人ずつの結果を見せ、同じボタンを「ガラポン結果」にして組ごとの表示へ
     $('btnRest').hidden = done;
-    $('restText').textContent = am ? (allIn ? 'あみだ結果' : 'まとめてあみだ') : rl ? (allIn ? 'ルーレット結果' : 'まとめて回す') : (allIn ? 'ガラポン結果' : 'まとめてガラポン');
+    if (mn && !allIn) $('btnRest').hidden = true; // 手動は全員入れたら「手動結果」
+    $('restText').textContent = mn ? '手動結果' : am ? (allIn ? 'あみだ結果' : 'まとめてあみだ') : rl ? (allIn ? 'ルーレット結果' : 'まとめて回す') : (allIn ? 'ガラポン結果' : 'まとめてガラポン');
     $('rowDone').hidden = !done;
     $('btnCopyTop').hidden = !done; // 結果の見出しの右に「コピー」
     var isDec = !!d.savedId && ev().decidedId === d.savedId;
-    $('btnDecide').hidden = !d.fromList; // 抽選し終えた直後は、下の「決定」ボタンで決める
+    $('btnDecide').hidden = true; // 結果は1つだけなので「決定」はない
     $('btnDecide').setAttribute('aria-pressed', isDec ? 'true' : 'false');
     $('btnDecide').textContent = '決定'; // 決定済みは緑で表す
     // 一覧から開いた結果：「削除」だけ（← 戻るで一覧へ）
     // 抽選し終えた結果：「もう一度」（同じ設定で引き直し）と「完了」（イベントへ戻る）。← 戻るは出さない
-    $('btnSave').textContent = d.fromList ? '削除' : '保存';
-    $('btnSave').hidden = !!ev().quick; // すぐ抽選は採用しない（再抽選だけ）
-    $('btnSave').classList.toggle('del', !!d.fromList);
+    $('btnSave').textContent = '決定'; // 結果はイベントに残っている。決定でイベントの画面へ戻る
+    $('btnSave').hidden = false;
     $('btnRedo').textContent = '再抽選';
-    $('btnRedo').hidden = !!d.fromList;
+    $('btnRedo').hidden = false;
     $('btnDrawBack').style.visibility = done && !d.fromList ? 'hidden' : ''; // 消しても場所は残す（右上のボタンと重ならないように）
   }
 
@@ -2509,6 +2772,7 @@
     if (sc === 'list') { /* ボタンだけ */ }
     else if (sc === 'history') renderList();
     else if (sc === 'guide') renderGuide();
+    else if (sc === 'premium') renderPremium();
     else if (sc === 'groups') renderGroups();
     else if (sc === 'people') renderPeople();
     else if (sc === 'home') renderHome();
@@ -2541,6 +2805,7 @@
     ev().draw = { id: Date.now(), sizes: sizes, ids: ids, picked: [], names: names, shown: false, order: order };
     if (ev().method === 'amida') makeAmida(ev().draw);
     if (ev().method === 'roulette') ev().draw.kind = 'roulette';
+    if (ev().method === 'manual') ev().draw.kind = 'manual'; // 手動：抽選しないで、名前を押して組を選ぶ
     ev().step = 'draw';
     saveData(); go();
   }
@@ -2598,13 +2863,11 @@
     saveData(); go();
   }
 
-  // 再抽選：同じ設定（抽選方法・組数・人数）ですぐに引き直す。今の結果は残さない
+  // 再抽選：組数・人数と抽選方法を決める画面へ戻る（前の組数・人数はそのまま。新しい結果が出るまで今の結果は残る）
   function redo() {
-    var e = ev(), d = e.draw;
-    e.method = kindOfDraw(d);
-    e.draw = null;
-    if (curGroup() && check()) { startDraw(); return; }
-    e.step = 'setup'; saveData(); go();
+    var e = ev();
+    e.draw = null; e.step = 'setup';
+    saveData(); go();
   }
 
   // ⑤ 会費
@@ -2826,6 +3089,20 @@
   });
   $('btnHistory').addEventListener('click', function () { histOpen = true; go(); });
   $('btnGuide').addEventListener('click', function () { guideOpen = true; go(); });
+  $('btnPremium').addEventListener('click', function () { premOpen = true; go(); });
+  $('btnPremium').hidden = !PREMIUM_ON;
+  $('btnMoveCancel').addEventListener('click', function () { closeMove(); renderDraw(); });
+  $('btnPremiumBack').addEventListener('click', function () { premOpen = false; $('premMsg').textContent = ''; go(); });
+  $('btnPremBuy').addEventListener('click', buyPremium);
+  $('btnPremClaim').addEventListener('click', function () { claimPremium(false); });
+  $('btnPremKey').addEventListener('click', enterPremiumKey);
+  $('premKeyIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); enterPremiumKey(); } });
+  $('btnPremCopy').addEventListener('click', function () {
+    var k = premKey();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(function () { toast('コピーしました'); }, function () { toast('コピーできませんでした'); });
+  });
+  // アプリに戻ってきたとき（支払いページから戻ったときなど）に、キーを受け取る
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') claimPremium(true); });
   $('btnGuideBack').addEventListener('click', function () { guideOpen = false; go(); });
   $('btnHistoryBack').addEventListener('click', function () { histOpen = false; go(); });
   $('btnGroups').addEventListener('click', function () { groupsOpen = true; go(); });
@@ -2865,10 +3142,16 @@
     var e = ev();
     // 抽選ボタンからは、必ず抽選方法をえらぶ画面へ
     if (!curGroup() || selectedIds().length < MIN_PLAYERS) return;
-    if (e.quick) { e.step = 'setup'; saveData(); go(); return; } // すぐ抽選は方法が決まっている
-    e.step = 'method'; e.method = null; saveData(); go();
+    if (!e.quick) e.method = null;
+    e.sizes = groupSizes(selectedIds().length); // 初めは自動で分けた人数を入れておく
+    e.step = 'setup'; saveData(); go();
   });
-  $('btnResults').addEventListener('click', function () { var e = ev(); if (e.draws.length === 0) return; e.step = 'results'; saveData(); go(); });
+  $('btnResults').addEventListener('click', function () { // そのイベントの結果をそのまま開く（名前を押せば組を変えられる）
+    var e = ev(); if (e.draws.length === 0) return;
+    var d = e.draws[e.draws.length - 1], c = JSON.parse(JSON.stringify(d));
+    c.savedId = d.id; c.shown = true; c.fromList = true; c.listNo = d.no || 1;
+    e.draw = c; e.step = 'draw'; saveData(); go();
+  });
   $('btnResultsBack').addEventListener('click', function () { ev().step = 'info'; saveData(); go(); });
   $('btnFeeAdd').addEventListener('click', function () { feeAddOpen = !feeAddOpen; $('feeAddMsg').textContent = ''; renderFeeAdd(); if (feeAddOpen) $('feeAddName').focus(); });
   $('btnFeeAddName').addEventListener('click', feeAddName);
@@ -2952,12 +3235,14 @@
   $('btnMethodBack').addEventListener('click', function () { ev().step = 'info'; ev().method = null; saveData(); go(); });
   function chooseMethod(m) {
     var e = ev();
-    e.method = m; e.step = 'setup'; e.sizes = groupSizes(selectedIds().length);
-    saveData(); go();
+    e.method = m;
+    if (!check()) { saveData(); return; }
+    startDraw(); // 組数・人数を決めた画面から、選んだ方法ですぐ始める
   }
   $('btnBalls').addEventListener('click', function () { chooseMethod('balls'); });
   $('btnAmida').addEventListener('click', function () { chooseMethod('amida'); });
   $('btnRoulette').addEventListener('click', function () { chooseMethod('roulette'); });
+  $('btnManual').addEventListener('click', function () { chooseMethod('manual'); });
   // 組の数を変えたら、各組の人数をなるべく同じに分け直す
   function onCount() {
     var e = ev(), n = selectedIds().length, v = $('groupCount').value, k = Math.floor(Number(v));
@@ -2972,7 +3257,7 @@
   $('groupCount').addEventListener('change', function () { onCount(); $('groupCount').value = ev().order ? '0' : String(ev().sizes.length); });
   blurOnEnter($('groupCount'));
   // ③ 準備
-  $('btnSetupBack').addEventListener('click', function () { var e = ev(); if (e.quick) { e.step = 'info'; saveData(); go(); return; } e.method = null; e.step = 'method'; saveData(); go(); });
+  $('btnSetupBack').addEventListener('click', function () { var e = ev(); e.step = 'info'; if (!e.quick) e.method = null; saveData(); go(); });
   $('btnGuest').addEventListener('click', function () { guestOpen = !guestOpen; $('guestMsg').textContent = ''; renderGuest(); if (guestOpen) $('guestName').focus(); });
   $('btnGuestAdd').addEventListener('click', addGuestName);
   $('btnAllOn').addEventListener('click', function () { setAll(true); });
@@ -2992,12 +3277,12 @@
   elStart.addEventListener('click', startDraw);
   // ④ 抽選
   $('btnRest').addEventListener('click', function () {
-    if (isDone()) { ev().draw.shown = true; saveData(); go(); } else pickRest();
+    if (isDone()) { ev().draw.shown = true; keepResult(); saveData(); go(); } else pickRest();
   });
   // ガラポンの画面から戻ると、抽選をはじめる画面（組の数・人数）へ
   $('btnDrawBack').addEventListener('click', function () {
     var e = ev();
-    if (e.draw && e.draw.fromList) { e.draw = null; e.method = null; e.step = 'results'; saveData(); go(); return; } // 一覧から開いていたとき
+    if (e.draw && e.draw.fromList) { e.draw = null; e.method = null; e.step = 'info'; saveData(); go(); return; } // イベント画面の「抽選結果」から開いていたとき
     // 抽選の途中・全員決まったところからは、組数の画面へ（全員決まっていれば結果は保存済み）
     e.method = kindOfDraw(e.draw);
     if (e.draw && e.draw.picked.length === e.draw.ids.length) e.draw = null; // 採用していない結果は残さない
@@ -3031,22 +3316,16 @@
     if (!d.savedId) return;
     if (e.decidedId === d.savedId) { e.decidedId = null; saveData(); renderDraw(); return; } // もう一度押すと外れる
     e.decidedId = d.savedId;
-    e.draw = null; e.method = null; e.step = 'results';
+    e.draw = null; e.method = null; e.step = 'info';
     saveData(); toast('決定しました'); go();
   });
-  // 保存：これまでの抽選に加えて、抽選方法の画面へ
+  // 決定：この結果をイベントの結果にして、イベントの画面へ（すぐ抽選はアプリのトップへ）
   $('btnSave').addEventListener('click', function () {
-    var e = ev(), d = e.draw;
-    if (d.fromList) { // 一覧から開いた結果を消す
-      e.draws = e.draws.filter(function (x) { return x.id !== d.savedId; });
-      if (e.decidedId === d.savedId) e.decidedId = null;
-      e.draw = null; e.method = null; e.step = e.draws.length > 0 ? 'results' : 'info';
-      saveData(); go(); return;
-    }
-    // 採用：採用結果一覧に入れて、一覧へ。決定は一覧で選ぶ
-    autoSave();
-    e.draw = null; e.method = null; e.step = 'results';
-    saveData(); go();
+    var e = ev();
+    if (e.quick) { data.events = data.events.filter(function (x) { return x !== e; }); data.cur = null; saveData(); go(); return; }
+    keepResult();
+    e.draw = null; e.method = null; e.step = 'info';
+    saveData(); toast('決定しました'); go();
   });
 
   // イベントの中の各ページに「イベントTOP」ボタン（右上）。押すとイベントの画面へ
@@ -3082,6 +3361,7 @@
     saveData();
   })();
   render();
+  claimPremium(true); // 支払いの確認待ちなら、起動したときにキーを受け取る
 
   // オフラインでも開けるようにする（PCでファイルを直接開いたときは何もしない）
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
