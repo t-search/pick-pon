@@ -437,6 +437,7 @@
   .am.big { display: inline-flex; flex: 0 0 auto; width: 44px; height: 44px; }
   .am.big svg { width: 100%; height: 100%; }
   #btnBalls, #btnAmida, #btnRoulette, #btnManual { display: flex; align-items: center; gap: 12px; }
+  #btnBalls[hidden], #btnAmida[hidden], #btnRoulette[hidden], #btnManual[hidden] { display: none; }
   #drawList button.sel { background: var(--sel); border-color: var(--green); }
   .mn.small { display: inline-flex; width: 30px; height: 30px; } .mn.small svg { width: 100%; height: 100%; }
   button.method .mi { display: inline-flex; flex: 0 0 auto; width: 36px; height: 36px; }
@@ -733,7 +734,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07</div>
+    <div class="appVer">ver 2026.12.07b</div>
   </section>
 
   <!-- メンバー一覧 -->
@@ -894,7 +895,7 @@
     </div>
     <div id="sizeMsg"></div>
     <button id="btnStart" class="primary" type="button" hidden>抽選を始める</button>
-    <div class="secHead">・決め方を選ぶ</div>
+    <div class="secHead" id="methodHead">・決め方を選ぶ</div>
     <div id="methodMsg" class="hint"></div>
     <button class="method" id="btnBalls" type="button"><span class="mi" id="gpIcon"></span><span class="mt">ガラポン</span></button>
     <button class="method" id="btnAmida" type="button"><span class="mi" id="amIcon"></span><span class="mt">あみだくじ</span></button>
@@ -1039,7 +1040,7 @@
   }
   function isDate(v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v); }
   // 日付の欄には「2026年10月27日(火)」の形で重ねて表示する（空なら何も出さない）
-  function markDate(el) { el.nextElementSibling.textContent = fmtDate(el.value); }
+  function markDate(el, noDay) { var t = fmtDate(el.value); el.nextElementSibling.textContent = noDay ? t.replace(/\(.\)$/, '') : t; } // noDay：曜日を付けない（誕生日）
   function newMember(id, name) { return { id: id, name: name, on: true, org: '', birth: '', contact: '', memo: '' }; }
 
   function ev() {
@@ -2467,7 +2468,7 @@
     groupsOf(m.id, null).forEach(function (x) {
       var li = document.createElement('li'); li.textContent = groupLabel(x); gl.appendChild(li);
     });
-    markDate(mFields.birth);
+    markDate(mFields.birth, true);
   }
 
   // 名前は、空や重複のあいだは保存しない（前の名前のまま）
@@ -2552,7 +2553,10 @@
     elSummary.className = warn ? 'warn' : '';
     $('sizeMsg').textContent = smsg;
     elStart.disabled = !ok;
-    ['btnBalls', 'btnAmida', 'btnRoulette', 'btnManual'].forEach(function (b) { $(b).disabled = !ok; }); // 組数・人数が合っていれば押せる
+    // カンタン組み分けは、トップで選んだ決め方のボタンだけを出す（もう一度選ばなくてよい）
+    var MB = { balls: 'btnBalls', amida: 'btnAmida', roulette: 'btnRoulette', manual: 'btnManual' }, qm = e.quick && MB[e.method];
+    ['btnBalls', 'btnAmida', 'btnRoulette', 'btnManual'].forEach(function (b) { $(b).disabled = !ok; $(b).hidden = !!qm && b !== qm; }); // 組数・人数が合っていれば押せる
+    $('methodHead').textContent = qm ? '・' + kindName(e.method) + 'で決める' : '・決め方を選ぶ';
     $('methodMsg').textContent = ok ? '' : '組数と人数を決めてから選んでください';
     return ok;
   }
@@ -3463,7 +3467,7 @@
   blurOnEnter($('mName'));
   Object.keys(mFields).forEach(function (k) {
     var el = mFields[k];
-    function save() { var m = curMember(); if (m) { m[k] = el.value; saveData(); } if (k === 'birth') markDate(el); }
+    function save() { var m = curMember(); if (m) { m[k] = el.value; saveData(); } if (k === 'birth') markDate(el, true); }
     el.addEventListener('input', save);
     el.addEventListener('change', save);
     if (k !== 'memo') blurOnEnter(el);
