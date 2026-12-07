@@ -118,7 +118,8 @@
   #groupPanel .sub { margin-top: 0; }
   .gedit-space { flex: 0 0 auto; width: 44px; }
   .grow.sel button.method { border-color: var(--green); background: var(--sel); }
-  button.addGroup { width: 100%; background: #fff; color: var(--green); border-style: dashed; }
+  button.addGroup .plus { color: #1f7ae0; font-weight: 800; font-size: 1.15em; } /* 頭の＋だけ色を変える */
+  button.addGroup { width: 100%; background: #fff; color: var(--green); border-color: var(--line); } /* ほかのボタンと同じ線（「＋」で新しく作るボタンと分かる） */
   .titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
   .titleRow label.title, .titleRow .title { margin-bottom: 0; font-weight: 700; }
   button.danger { width: 100%; margin-top: 28px; background: #fff; color: var(--warn); border-color: var(--warn); }
@@ -200,7 +201,7 @@
   #guestList button:active { background: var(--sel); }
   #viewList button.addGroup { margin-bottom: 10px; }
   #listEmpty { margin-top: 0; }
-  #btnGroups, #btnPeople, #btnGuide { margin-top: 10px; }
+  #btnPeople, #btnGuide { margin-top: 10px; } /* 見出しのすぐ下のボタンは上をあけない（どの見出しも同じ間隔） */
   #peopleList { list-style: none; margin: 0; padding: 0; }
   #peopleList li { margin-bottom: 8px; }
   #peopleList .who { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px 8px 4px; min-height: 46px; cursor: pointer; word-break: break-all; }
@@ -401,7 +402,7 @@
   .bgBoard .c { text-align: center; font-size: 15px; padding: 4px 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; color: #bbb; }
   .bgBoard .c.on { color: #fff; font-weight: 700; border-color: transparent; }
   .bgBoard .c.last { outline: 3px solid var(--text); outline-offset: -1px; }
-  #btnBingoReset { display: block; margin: 0 auto 20px; color: var(--warn); }
+  #btnBingoReset { display: block; width: 100%; margin: 0 0 20px; background: #fff; border: 1px solid var(--line); color: var(--warn); font-weight: 700; } /* 全幅 */
   #btnBingoReset[hidden] { display: none; }
   #wheelBox { margin: 0 0 12px; padding: 12px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   #wheelBox[hidden] { display: none; }
@@ -503,7 +504,7 @@
     flex: 0 0 var(--nameW); width: var(--nameW); max-width: var(--nameW);
   }
   /* 参加ボタンをなくした分だけ広く（ゲストを追加のボタンと同じ幅） */
-  #peopleList .who { flex-basis: calc(var(--nameW) + 52px); width: calc(var(--nameW) + 52px); max-width: calc(var(--nameW) + 52px); } /* メンバー一覧もイベント詳細と同じ幅 */
+  #peopleList .who { flex-basis: calc(var(--nameW) + 52px); width: calc(var(--nameW) + 52px); max-width: calc(var(--nameW) + 52px); } /* メンバーリストもイベント詳細と同じ幅 */
   #memberList .who { flex-basis: calc(var(--nameW) + 52px); width: calc(var(--nameW) + 52px); max-width: calc(var(--nameW) + 52px); cursor: pointer; }
   #guestList .who { flex-basis: calc(var(--nameW) + 52px); width: calc(var(--nameW) + 52px); max-width: calc(var(--nameW) + 52px); cursor: pointer; }
   #feeAddList .who { flex-basis: calc(var(--nameW) + 46px); width: calc(var(--nameW) + 46px); max-width: calc(var(--nameW) + 46px); cursor: pointer; }
@@ -662,15 +663,15 @@
 <main>
   <!-- ① グループ選択 -->
   <section id="viewList" hidden>
-    <div class="topHead">名簿</div>
-    <button id="btnGroups" type="button">グループ一覧/グループ追加</button>
-    <button id="btnPeople" type="button">メンバー一覧/メンバー追加</button>
+    <div class="topHead">リスト</div>
+    <button id="btnGroups" type="button">グループリスト/グループ追加</button>
+    <button id="btnPeople" type="button">メンバーリスト/メンバー追加</button>
     <div class="topHead">イベント</div>
-    <button id="btnNewEvent" class="addGroup" type="button">＋ 新規イベント</button>
+    <button id="btnNewEvent" class="addGroup" type="button"><span class="plus">＋</span> 新規イベント</button>
     <button id="btnHistory" type="button">イベント履歴</button>
-    <div class="topHead">カンタン組み分け<small>（イベントを作らずに）</small></div>
+    <div class="topHead">カンタン組み分け</div>
     <div id="topMarks"></div>
-    <div class="topHead">カンタンビンゴ<small>（ビンゴの数字を引く）</small></div>
+    <div class="topHead">カンタンビンゴ</div>
     <div id="bingoMarks"><button id="btnBingo" class="tm" type="button" aria-label="カンタンビンゴを開く"><span class="ic" id="bgIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse cx="32" cy="59" rx="25" ry="3.5" fill="#000" opacity=".25"/><path d="M8 46 L8 56 Q32 63 56 56 L56 46 Z" fill="#1d1d1d"/><ellipse cx="32" cy="46" rx="24" ry="5" fill="#3a3a3a"/><path d="M12 40 L12 45 Q32 50 52 45 L52 40 Z" fill="#111"/><ellipse cx="32" cy="40" rx="20" ry="4" fill="#2b2b2b"/><rect x="29.5" y="51" width="5" height="2.5" rx="1" fill="#f2b705"/><path d="M12 40 L12 22 A20 19 0 0 1 52 22 L52 40 Z" fill="#d8eef9" fill-opacity=".55"/><g><circle cx="14.5" cy="38.3" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="19.1" cy="38.3" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="23.7" cy="38.3" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="28.4" cy="38.3" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="33.0" cy="38.3" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="37.6" cy="38.3" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="42.2" cy="38.3" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="46.8" cy="38.3" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="16.7" cy="34.6" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="21.3" cy="34.6" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="25.9" cy="34.6" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="30.6" cy="34.6" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="35.2" cy="34.6" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="39.8" cy="34.6" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="44.4" cy="34.6" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="49.0" cy="34.6" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="14.5" cy="31.0" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="19.1" cy="31.0" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="23.7" cy="31.0" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="28.4" cy="31.0" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="33.0" cy="31.0" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="37.6" cy="31.0" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="42.2" cy="31.0" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="46.8" cy="31.0" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/></g><path d="M12 40 L12 22 A20 19 0 0 1 52 22 L52 40" fill="none" stroke="#7aa9c2" stroke-width="1.6"/><path d="M17 30 L17 22 Q18 12 27 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg></span><span class="lb">ビンゴ</span></button></div>
     <button id="btnGuide" type="button">操作ガイド</button>
     <button id="btnPremium" type="button">プレミアム</button>
@@ -692,7 +693,7 @@
     </div>
     <button id="btnBingoSpin" class="primary" type="button">スタート</button>
     <div id="bgBoard" class="bgBoard"></div>
-    <button id="btnBingoReset" class="link" type="button">最初からやり直す</button>
+    <button id="btnBingoReset" type="button">オールクリア</button>
   </section>
 
   <!-- プレミアム -->
@@ -711,7 +712,7 @@
     <div id="premOff" hidden>
       <div class="gCard first">
         <h3>名簿の画像から読み込む</h3>
-        <p>紙の名簿を撮った写真から、名前を読み取ってグループやメンバー一覧に加えられます。</p>
+        <p>紙の名簿を撮った写真から、名前を読み取ってグループやメンバーリストに加えられます。</p>
         <ul><li>買い切り 500円</li><li>1か月に50回まで読み込めます</li></ul>
         <div class="premWait" id="premWait" hidden>お支払いの確認中です。支払いが済んでいれば、まもなく有効になります。<button id="btnPremClaim" class="link" type="button">確認する</button></div>
         <button id="btnPremBuy" class="primary" type="button">購入する（500円）</button>
@@ -734,13 +735,13 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07b</div>
+    <div class="appVer">ver 2026.12.07c</div>
   </section>
 
-  <!-- メンバー一覧 -->
+  <!-- メンバーリスト -->
   <section id="viewPeople" hidden>
     <button id="btnPeopleBack" class="link" type="button">← 戻る</button>
-    <div class="pageTitle" id="peopleTitle">メンバー一覧</div>
+    <div class="pageTitle" id="peopleTitle">メンバーリスト</div>
     <div class="addRow">
       <input id="pNew" type="text" placeholder="名前を入力" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
       <button id="btnPAdd" type="button">追加</button>
@@ -756,13 +757,13 @@
     <ul id="peopleList"></ul>
   </section>
 
-  <!-- グループ一覧 -->
+  <!-- グループリスト -->
   <section id="viewGroups" hidden>
     <button id="btnGroupsBack" class="link" type="button">← 戻る</button>
-    <div class="pageTitle">グループ一覧</div>
+    <div class="pageTitle">グループリスト</div>
     <div id="groupsEmpty" class="sub" hidden>まだグループがありません</div>
     <ul id="groupsList"></ul>
-    <button id="btnGroupsAdd" class="addGroup" type="button">＋ グループを追加</button>
+    <button id="btnGroupsAdd" class="addGroup" type="button"><span class="plus">＋</span> グループを追加</button>
   </section>
 
   <!-- イベント履歴 -->
@@ -787,9 +788,9 @@
     <div class="title" id="groupBoxLabel">グループ選択</div>
     <button id="groupBox" class="selBox" type="button" aria-labelledby="groupBoxLabel groupBoxText" aria-expanded="false"><span class="txt" id="groupBoxText"></span><span class="mark">▼</span></button>
     <div id="groupPanel" hidden>
-      <div id="homeEmpty" class="sub" hidden>まず、グループ（名簿）を作ってください</div>
+      <div id="homeEmpty" class="sub" hidden>まず、グループリストでグループを作ってください</div>
       <div id="groupList"></div>
-      <button id="btnAddGroup" class="addGroup" type="button">＋ グループを追加</button>
+      <button id="btnAddGroup" class="addGroup" type="button"><span class="plus">＋</span> グループを追加</button>
     </div>
     <div id="homeMembers" hidden>
       <div class="title">参加者</div>
@@ -838,7 +839,7 @@
       <div class="fieldMsg rosterMsg" id="gRosterMsg"></div>
       <ul class="rosterList" id="gRosterList"></ul>
     </div>
-    <button id="btnPick" type="button" aria-expanded="false" hidden><span class="who">メンバー一覧から選ぶ</span></button>
+    <button id="btnPick" type="button" aria-expanded="false" hidden><span class="who">メンバーリストから選ぶ</span></button>
     <div id="pickPanel" hidden>
       <ul id="pickList"></ul>
     </div>
@@ -1015,7 +1016,7 @@
   // cur:       いま開いているイベントの id。null なら一覧の画面
   // event.fixed: 確定したときの写し { at: 確定した日, group: { id, name, members: [人の id] }, people: { id: { name, f } } } or null
   //              確定したイベントは、この写しだけで表示する（あとでグループやメンバーを変えても記録は変わらない）
-  // gone:     メンバー一覧から削除した人（イベントの記録に名前を残すためだけに取っておく。一覧・グループには出ない）
+  // gone:     メンバーリストから削除した人（イベントの記録に名前を残すためだけに取っておく。一覧・グループには出ない）
   // premium:  { key: プレミアムキー（無ければ ''）, ref: 購入の受付番号（支払いの確認待ちのとき） }
   var data = { v: DATA_VERSION, people: [], groups: [], events: [], cur: null, nextId: 1, gone: [], premium: { key: '', ref: '' }, bingo: { drawn: [], sound: true } };
   var editId = null;       // 編集中のグループ（保存しない）
@@ -1027,8 +1028,8 @@
   var bingoOpen = false;  // カンタンビンゴを開いているか（保存しない）
   var guideOpen = false;  // ガイドを開いているか（保存しない）
   var histOpen = false;    // イベント履歴を開いているか（保存しない）
-  var groupsOpen = false;  // グループ一覧を開いているか（保存しない）
-  var peopleOpen = false;  // メンバー一覧を開いているか（保存しない）
+  var groupsOpen = false;  // グループリストを開いているか（保存しない）
+  var peopleOpen = false;  // メンバーリストを開いているか（保存しない）
   var freshId = null;      // 今回の編集で追加したグループ（空のまま戻ったら残さない）
 
   function trim(s) { return String(s).replace(/^[\s　]+|[\s　]+$/g, ''); }
@@ -1081,7 +1082,7 @@
     return data.groups.filter(function (g) { return g !== except && memberById(g, pid); });
   }
   // どのグループにも入っていない人は残さない
-  // どのグループにも入っていない人も、メンバー一覧に残す（消すのはメンバーの編集の「このメンバーを削除」だけ）
+  // どのグループにも入っていない人も、メンバーリストに残す（消すのはメンバーの編集の「このメンバーを削除」だけ）
   function dropOrphans() {}
 
   function cleanMembers(list) {
@@ -1844,7 +1845,7 @@
   function screen() {
     if (premOpen) return 'premium'; // どの画面からでも開ける（戻ると元の画面）
     if (editId !== null && editGroup()) return memberById(editGroup(), editMemberId) ? 'member' : 'edit';
-    if (editId === null && editMemberId !== null && person(editMemberId)) return 'member'; // メンバー一覧から開いたとき
+    if (editId === null && editMemberId !== null && person(editMemberId)) return 'member'; // メンバーリストから開いたとき
     var e = ev();
     if (!e) return bingoOpen ? 'bingo' : guideOpen ? 'guide' : histOpen ? 'history' : groupsOpen ? 'groups' : peopleOpen ? 'people' : 'list';
     if (e.step === 'draw' && e.draw) return 'draw';
@@ -1997,15 +1998,15 @@
       '<p class="gSub">iPhone（Safari）</p><ol><li>画面下の共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li></ol>' +
       '<p class="gSub">Android（Chrome）</p><ol><li>右上の︙を押す</li><li>「ホーム画面に追加」（または「アプリをインストール」）を押す</li></ol>' },
     { t: '基本の流れ', b:
-      '<p>Pick Pon は「名簿」がもとになります。名簿からイベントの参加者を選び、必要に応じて組み分けや会計に使います。</p>' +
-      '<ol><li><b>名簿</b>を作る：トップの「グループ一覧/グループ追加」で、仲間ごとのグループを作る（紙の名簿は写真から読み込めます）</li><li><b>イベント</b>を作る：「＋ 新規イベント」で、イベント名・開催日を入れてグループを選び、<b>参加者</b>を選ぶ（名前を押すと参加・不参加が切り替わる）</li><li>必要なものを使う<ul><li><b>組み分け</b>：ゴルフの組やチーム、飲み会の席決め、順番決めに</li><li><b>会計確認</b>：飲み会や会費の集金に</li></ul></li><li>終わったら<b>イベントを確定</b>して記録を残す</li></ol>' +
+      '<p>Pick Pon は「リスト」（グループリスト・メンバーリスト）がもとになります。リストからイベントの参加者を選び、必要に応じて組み分けや会計に使います。</p>' +
+      '<ol><li><b>リスト</b>を作る：トップの「グループリスト/グループ追加」で、仲間ごとのグループを作る（紙の名簿は写真から読み込めます）</li><li><b>イベント</b>を作る：「＋ 新規イベント」で、イベント名・開催日を入れてグループを選び、<b>参加者</b>を選ぶ（名前を押すと参加・不参加が切り替わる）</li><li>必要なものを使う<ul><li><b>組み分け</b>：ゴルフの組やチーム、飲み会の席決め、順番決めに</li><li><b>会計確認</b>：飲み会や会費の集金に</li></ul></li><li>終わったら<b>イベントを確定</b>して記録を残す</li></ol>' +
       '<p>組み分けも会計も、使わなければそのままで大丈夫です（飲み会だけなら会計だけ、など）。</p>' },
     { t: 'グループとメンバー', b:
-      '<p><b>メンバー一覧</b>が名簿のもとです。グループに名前を入れると、メンバー一覧にも自動で登録されます。1人が複数のグループに入れます。</p>' +
-      '<ul><li>グループの編集で「削除」：そのグループから外すだけ。メンバー一覧には残ります</li><li>メンバー一覧から削除：登録されたグループからも外れます。参加したイベントの記録には名前が残ります</li></ul>' +
+      '<p><b>メンバーリスト</b>がすべてのもとです。グループに名前を入れると、メンバーリストにも自動で登録されます。1人が複数のグループに入れます。</p>' +
+      '<ul><li>グループの編集で「削除」：そのグループから外すだけ。メンバーリストには残ります</li><li>メンバーリストから削除：登録されたグループからも外れます。参加したイベントの記録には名前が残ります</li></ul>' +
       '<p>名前を押すと、所属・生年月日・連絡先・メモを入れられます。女性の印を付けると名前が赤く表示されます。</p>' },
     { t: '名簿の画像から読み込む（プレミアム機能）', b:
-      '<p>グループの編集やメンバー一覧の「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。人数の多い名簿も、1人ずつ打ち込まずに作れます。</p>' +
+      '<p>グループの編集やメンバーリストの「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。人数の多い名簿も、1人ずつ打ち込まずに作れます。</p>' +
       '<p><b>プレミアム機能</b>です。使うには、プレミアムキーの購入が必要です。</p>' +
       '<ul><li>名簿は真上から、字が大きく写るように撮ってください</li><li>読み取った名前は「編集」で直し、「追加」で1人ずつ加えます。いらない名前は「削除」</li><li>すでにいる人は「所属済み」「登録済み」と表示され、重ねて登録されません</li><li>1回に読み込めるのは100人までです</li></ul>' },
     { t: '組み分けのしかた', b:
@@ -2024,7 +2025,7 @@
       '<p>ときどき保存しておくと安心です。</p>' },
     { t: 'カンタンビンゴ', b:
       '<p>トップの「カンタンビンゴ」のビンゴのマークを押すと、ビンゴの数字（1〜75）を1つずつ引けます。「スタート」を押すとビンゴマシンが動いて数字が出ます。出た番号は下の表に色が付きます。</p>' +
-      '<p>ビンゴカードは市販のものを使ってください。効果音は右上のスピーカーのマークで、鳴らす・鳴らさないを切り替えられます（組み分けのガラポン・あみだくじ・ルーレットと共通）。アプリを閉じても出た番号は残ります。終わったら「最初からやり直す」で消します。</p>' },
+      '<p>ビンゴカードは市販のものを使ってください。効果音は右上のスピーカーのマークで、鳴らす・鳴らさないを切り替えられます（組み分けのガラポン・あみだくじ・ルーレットと共通）。アプリを閉じても出た番号は残ります。終わったら「オールクリア」で消します。</p>' },
     { t: 'カンタン組み分け（イベントにしない）', b:
       '<p>トップの「カンタン組み分け」のガラポン・あみだくじ・ルーレットのマークを押すと、イベントを作らずにすぐ組み分けできます。登録メンバーから参加者を選んで使います。この組み分けは記録に残りません。</p>' }
   ];
@@ -2039,7 +2040,7 @@
     });
   }
 
-  // グループ一覧（名前をタップすると、グループの編集）
+  // グループリスト（名前をタップすると、グループの編集）
   function renderGroups() {
     var box = $('groupsList');
     box.textContent = '';
@@ -2059,7 +2060,7 @@
     });
   }
 
-  // メンバー一覧（名前をタップすると、メンバーの編集）
+  // メンバーリスト（名前をタップすると、メンバーの編集）
   function renderPeople() {
     var box = $('peopleList');
     box.textContent = '';
@@ -2112,7 +2113,7 @@
     img.src = url;
   }
   function cleanName(n) { return trim(String(n).replace(/[、,，]/g, '')); }
-  // 名簿の読み込み（グループの編集とメンバー一覧で共通）
+  // 名簿の読み込み（グループの編集とメンバーリストで共通）
   // pre：要素の id の頭（g / p）、have()：もう入っている名前（rosterKey の表）、
   // dupLabel：入っている人の印、onAdd(names)：追加した人数を返す
   function makeRoster(pre, have, dupLabel, onAdd) {
@@ -2220,7 +2221,7 @@
   var rosterG, rosterP; // あとで作る（画面の部品ができてから）
   function rosterReset() { if (rosterG) rosterG.reset(); }
 
-  // メンバー一覧で追加（どのグループにも入らずに登録される）
+  // メンバーリストで追加（どのグループにも入らずに登録される）
   function addPeople() {
     var names = parseNames($('pNew').value), dup = [], seen = {};
     if (names.length === 0) { $('pAddMsg').textContent = ''; return; }
@@ -2236,8 +2237,8 @@
   }
 
   // メンバーを消す（入っているグループと、まだ抽選していないイベントの参加者からも外す）
-  // メンバーを消す（メンバー一覧・すべてのグループ・イベントの参加者から）
-  // メンバー一覧とすべてのグループからは消すが、イベントの記録（参加者・会計）には名前を残す
+  // メンバーを消す（メンバーリスト・すべてのグループ・イベントの参加者から）
+  // メンバーリストとすべてのグループからは消すが、イベントの記録（参加者・会計）には名前を残す
   function removePerson(m) {
     data.groups.forEach(function (g) { g.members = g.members.filter(function (x) { return x.pid !== m.id; }); });
     // グループから外れても参加者として見えるよう、そのイベントだけの参加者にしておく
@@ -2272,7 +2273,7 @@
   function unfixEvent() {
     var e = ev();
     if (!e.fixed) return;
-    if (!window.confirm('確定を解除しますか？\n解除すると、今のグループ・メンバー一覧の内容で表示され、変更できるようになります。\n（そのあいだに削除した人や名前を変えた人は、今の状態で表示されます）')) return;
+    if (!window.confirm('確定を解除しますか？\n解除すると、今のグループ・メンバーリストの内容で表示され、変更できるようになります。\n（そのあいだに削除した人や名前を変えた人は、今の状態で表示されます）')) return;
     e.fixed = null;
     saveData(); toast('確定を解除しました'); render();
   }
@@ -2369,8 +2370,8 @@
       del.type = 'button'; del.className = 'del'; del.textContent = '削除';
       del.setAttribute('aria-label', m.name + 'を削除');
       del.addEventListener('click', function () {
-        if (!window.confirm(m.name + 'をこのグループから外しますか？\n（メンバー一覧には残ります）')) return;
-        g.members = g.members.filter(function (x) { return x !== link; }); // このグループから外すだけ（メンバー一覧には残る）
+        if (!window.confirm(m.name + 'をこのグループから外しますか？\n（メンバーリストには残ります）')) return;
+        g.members = g.members.filter(function (x) { return x !== link; }); // このグループから外すだけ（メンバーリストには残る）
         dropOrphans();
         saveData(); renderEdit();
       });
@@ -2452,7 +2453,7 @@
   // メンバーの編集（1人分）
   var mFields = { org: $('mOrg'), birth: $('mBirth'), contact: $('mContact'), memo: $('mMemo') };
   function curMember() {
-    if (editId === null) return editMemberId !== null ? person(editMemberId) : null; // メンバー一覧から開いたとき
+    if (editId === null) return editMemberId !== null ? person(editMemberId) : null; // メンバーリストから開いたとき
     var g = editGroup(); return g && memberById(g, editMemberId) ? person(editMemberId) : null;
   }
 
@@ -2462,7 +2463,7 @@
     $('mNameMsg').textContent = '';
     Object.keys(mFields).forEach(function (k) { mFields[k].value = m[k]; });
     $('mFemale').setAttribute('aria-pressed', m.f ? 'true' : 'false');
-    $('btnDelMember').hidden = editId !== null; // メンバー一覧から開いたときだけ
+    $('btnDelMember').hidden = editId !== null; // メンバーリストから開いたときだけ
     var gl = $('mGroups');
     gl.textContent = '';
     groupsOf(m.id, null).forEach(function (x) {
@@ -2537,7 +2538,7 @@
     var e = ev(), total = poolIds().length, n = selectedIds().length;
     var ok = false, msg = '', warn = false, smsg = '';
     if (total === 0) {
-      msg = '名簿に名前がありません';
+      msg = 'リストに名前がありません';
     } else if (n < MIN_PLAYERS) {
       msg = MIN_PLAYERS + '人以上を参加にしてください'; warn = true;
     } else {
@@ -2605,7 +2606,7 @@
   // ① の下半分：選んだグループの中から、今回の参加者をえらぶ
   function homeState() {
     var cur = curGroup(), n = cur ? selectedIds().length : 0, msg = '';
-    if (cur && cur.members.length === 0) msg = '名簿に名前がありません。グループの「編集」から追加してください';
+    if (cur && cur.members.length === 0) msg = 'リストに名前がありません。グループの「編集」から追加してください';
     else if (cur && n < MIN_PLAYERS) msg = MIN_PLAYERS + '人以上を参加にしてください';
     $('memberTitle').innerHTML = '<span class="n ppl">' + n + '</span><small>人</small>'; // グループ名と同じような枠の中に人数
     $('homeMsg').textContent = msg;
@@ -2646,7 +2647,7 @@
     homeState();
   }
 
-  // ゲストを追加（グループには入れず、このイベントだけ。新しい名前はメンバー一覧にも登録）
+  // ゲストを追加（グループには入れず、このイベントだけ。新しい名前はメンバーリストにも登録）
   var guestOpen = false;
   // 名前を入力して登録した人を外したら、ほかで使っていなければメンバーからも消す
   function personUsed(pid) {
@@ -3063,7 +3064,7 @@
     renderFeeSum();
   }
 
-  // 会計だけの人を追加（抽選には出ない。新しい名前はメンバー一覧にも登録）
+  // 会計だけの人を追加（抽選には出ない。新しい名前はメンバーリストにも登録）
   var feeAddOpen = false;
   function feeAddPerson(p) { setFeeOn(ev(), p.id, true); }
   function renderFeeAdd() {
@@ -3325,7 +3326,7 @@
   $('btnAmSound').addEventListener('click', function () { data.bingo.sound = !data.bingo.sound; saveData(); paintSpk($('btnAmSound')); if (data.bingo.sound) sndStart(); });
   $('btnDrawSound').addEventListener('click', function () { data.bingo.sound = !data.bingo.sound; saveData(); paintSpk($('btnDrawSound')); if (data.bingo.sound) sndStart(); });
   $('btnBingoReset').addEventListener('click', function () {
-    if (!window.confirm('出た番号を消して、最初からやり直しますか？')) return;
+    if (!window.confirm('出た番号を全部消して（オールクリア）、最初からにしますか？')) return;
     data.bingo.drawn = []; saveData();
     $('bgBall').setAttribute('visibility', 'hidden');
     renderBingo();
@@ -3433,13 +3434,13 @@
   }, '所属済み', function (names) {
     var g = editGroup(), cnt = 0;
     names.forEach(function (n) {
-      var p = personByKey(n) || addPerson(n); // メンバー一覧にいる人は、その人をそのまま加える
+      var p = personByKey(n) || addPerson(n); // メンバーリストにいる人は、その人をそのまま加える
       if (!memberById(g, p.id)) { g.members.push({ pid: p.id }); cnt++; }
     });
     keepDraft(); saveData(); renderEdit();
     return cnt;
   });
-  // 名簿の読み込み：メンバー一覧（どのグループにも入らずに登録）
+  // 名簿の読み込み：メンバーリスト（どのグループにも入らずに登録）
   rosterP = makeRoster('p', function () {
     var hv = {}; data.people.forEach(function (p) { hv[rosterKey(p.name)] = true; });
     return hv;
