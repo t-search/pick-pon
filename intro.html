@@ -64,6 +64,8 @@ h1{font-size:clamp(21px,5.6vw,36px);white-space:nowrap;margin:2px 0 0;line-heigh
 .feat{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
 .feat li{background:var(--card);border-radius:12px;padding:12px 14px}
 .feat li b{color:#b45309}
+.step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin:16px 0 10px}
+.step .stn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--cta);color:#1a1205;font-weight:800;font-size:15px;line-height:28px;text-align:center}
 footer{margin-top:40px;text-align:center;font-size:13px;color:var(--sub)}
 footer a{color:var(--sub);margin:0 8px}
 .ver{margin-left:.8em;font-size:.85em;color:#a8a29a}
@@ -105,8 +107,6 @@ footer a{color:var(--sub);margin:0 8px}
     <li><span class="n">5</span><div><b>操作ガイド</b>詳しい使い方はこちら</div></li>
   </ol>
 </div>
-<div style="margin-top:26px"><a class="btn" href="./index.html?from=intro">アプリを開いて使ってみる（無料）</a></div>
-
 <h2 class="h2box">ホーム画面に追加</h2>
 <!-- ホーム画面のアプリの中でこのページを開いているときだけ出す案内 -->
 <div class="sanote" id="saNote" hidden>
@@ -115,20 +115,18 @@ footer a{color:var(--sub);margin:0 8px}
   <button type="button" class="sabtn" id="saCopy">このページのアドレスをコピー</button>
   <span class="sadone" id="saDone" hidden>コピーしました</span>
 </div>
-<p class="note">データはお使いのスマートフォンの中に保存されます。ホーム画面に追加して、そこから開いてください。</p>
+<div class="step"><span class="stn">1</span>下のボタンでアプリを開く</div>
+<a class="btn" href="./index.html?from=intro">アプリを開く</a>
+<div class="step" style="margin-top:22px"><span class="stn">2</span>開いた画面でホーム画面に追加</div>
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" aria-selected="true" data-p="p-ios">iPhone</button>
   <button class="tab" role="tab" aria-selected="false" data-p="p-and">Android</button>
 </div>
 <div class="pn" id="p-ios">
-  <p class="note">※ Safari で開いてください（他のブラウザでは追加できません）。</p>
   <img class="addimg" src="img/intro-add-ios.webp" alt="iPhoneでホーム画面に追加する手順：三本線をタップ、共有を選ぶ、ホーム画面に追加、追加" width="604" height="322">
-  <p class="note" style="margin-top:8px">「ウェブアプリとして開く」は、オンのままにしてください。追加すると、ホーム画面にアイコンができます。</p>
 </div>
 <div class="pn" id="p-and" hidden>
-  <p class="note">※ Chrome で開いてください。</p>
   <img class="addimg" src="img/intro-add-and.webp" alt="Androidでホーム画面に追加する手順：右上のメニュー、ホーム画面に追加、追加" width="604" height="322">
-  <p class="note" style="margin-top:8px">「アプリをインストール」と出る場合は、それを選びます。追加すると、ホーム画面にアイコンができます。</p>
 </div>
 
 <h2 class="h2box">Pick Ponの機能</h2>
@@ -149,8 +147,6 @@ footer a{color:var(--sub);margin:0 8px}
   <li><b>名簿の写真読み取り</b><br>紙の名簿を撮った写真から名前を読み取って、まとめてリストに加えられます。</li>
 </ul>
 <p class="note" style="margin-top:10px">販売開始まで、もうしばらくお待ちください。基本の機能はすべて無料でお使いいただけます。</p>
-
-<p class="note" style="margin-top:24px">データは、お使いのスマートフォンの中に保存されます。機種変更の前には、トップ画面の「データを保存」でバックアップを取ってください。</p>
 <footer>
   <a href="tokushoho.html">特定商取引法に基づく表記</a><a href="terms.html">利用規約・プライバシー</a>
   <p>© T-search<span class="ver">ver 2026.12.07</span></p>
