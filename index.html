@@ -735,7 +735,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07c</div>
+    <div class="appVer">ver 2026.12.07d</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3270,7 +3270,7 @@
       var L = document.createElement('span'); L.className = 'bgL'; L.textContent = BG_LET[bgCol(last)]; L.style.color = BG_COL[bgCol(last)];
       num.appendChild(L); num.appendChild(document.createTextNode(String(last)));
     } else num.textContent = '－';
-    $('bgLeft').textContent = dr.length ? dr.length + '個目　のこり' + (75 - dr.length) + '個' : '「スタート」を押すと数字が出ます';
+    $('bgLeft').textContent = dr.length ? dr.length + '個目　のこり' + (75 - dr.length) + '個' : '';
     var sb = $('btnBingoSpin');
     sb.disabled = bgSpinning || dr.length >= 75;
     sb.textContent = dr.length >= 75 ? '全部出ました' : 'スタート';
