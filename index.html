@@ -45,6 +45,10 @@
     font-weight: 700;
     letter-spacing: 0.05em;
   }
+  #introBack { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px 10px; padding: 8px 6px 8px 14px; background: var(--card); border: 1px solid #ddd8cc; border-radius: 12px; font-size: 14px; }
+  #introBack[hidden] { display: none; }
+  #introBack a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  #introBack button { background: none; border: 0; color: var(--sub); font-size: 20px; line-height: 1; padding: 2px 10px; cursor: pointer; width: auto; min-height: 0; box-shadow: none; }
   main {
     max-width: 520px;
     margin: 0 auto;
@@ -662,6 +666,7 @@
 </head>
 <body>
 <header><img class="logo" src="icon-192.png" alt="" width="34" height="34">Pick Pon<span class="tagline">イベント幹事応援アプリ</span></header>
+<div id="introBack" hidden><a href="./intro.html" id="introBackLink">← Pick Ponページに戻る</a><button type="button" id="introBackClose" aria-label="閉じる">×</button></div>
 <main>
   <!-- ① グループ選択 -->
   <section id="viewList" hidden>
@@ -739,7 +744,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07h</div>
+    <div class="appVer">ver 2026.12.07i</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3614,6 +3619,30 @@
   })();
   render();
   claimPremium(true); // 支払いの確認待ちなら、起動したときにキーを受け取る
+
+  // 紹介ページの「アプリを開いて使ってみる」(?from=intro) から来たときだけ「紹介ページに戻る」帯を出す。
+  // 目印はすぐアドレスから消す（ホーム画面に追加しても付かない）。この画面を閉じるまでの一時的な印で、データには触らない
+  (function () {
+    var show = false;
+    try {
+      if (/[?&]from=intro(&|$)/.test(location.search)) {
+        sessionStorage.setItem('ppFromIntro', '1');
+        history.replaceState(history.state, '', location.pathname + location.hash);
+      }
+      show = sessionStorage.getItem('ppFromIntro') === '1';
+    } catch (e) {}
+    var bar = document.getElementById('introBack');
+    if (!bar || !show) return;
+    bar.hidden = false;
+    document.getElementById('introBackClose').addEventListener('click', function () {
+      bar.hidden = true;
+      try { sessionStorage.removeItem('ppFromIntro'); } catch (e) {}
+    });
+    document.getElementById('introBackLink').addEventListener('click', function (e) {
+      try { sessionStorage.removeItem('ppFromIntro'); } catch (e2) {}
+      if (document.referrer && /\/intro\.html/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  })();
 
   // オフラインでも開けるようにする（PCでファイルを直接開いたときは何もしない）
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
