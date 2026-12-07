@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Pon - イベント幹事応援アプリ</title>
+<meta name="description" content="メンバーのリストをもとに、ゴルフコンペの組み分けや飲み会の席決め、会費の集金確認までできる幹事さん向けアプリです。インストール不要、無料で使えます。">
+<link rel="icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="T-search">
+<meta property="og:title" content="Pick Pon - イベント幹事応援アプリ">
+<meta property="og:description" content="メンバーのリストをもとに、ゴルフコンペの組み分けや飲み会の席決め、会費の集金確認までできる幹事さん向けアプリです。インストール不要、無料で使えます。">
+<meta property="og:url" content="https://t-search.github.io/pick-pon/intro.html">
+<meta property="og:image" content="https://t-search.github.io/pick-pon/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--bg:#ffffff;--card:#f4f4f1;--accent:#4fa3a0;--text:#2b2620;--sub:#6b6358;--border:#e4e3de;--cta:#f59e0b;--brown:#8a6a3f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+.hero{text-align:center;padding:20px 0 4px}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+.hero img{width:84px;height:84px;border-radius:20px;flex:0 0 84px}
+.bt{text-align:left;min-width:0}
+.bn{display:block;font-size:15px;font-weight:700;color:var(--sub);letter-spacing:.04em;line-height:1.2}
+h1{font-size:clamp(21px,5.6vw,36px);white-space:nowrap;margin:2px 0 0;line-height:1.2;font-weight:800}
+.lead{color:var(--sub);margin:0 0 6px;font-size:clamp(13px,3.7vw,16px)}
+.h2box{font-size:20px;margin:40px 0 6px;background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;text-align:center}
+.note{color:var(--sub);font-size:14px;margin:0 0 12px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:clamp(17px,4.6vw,22px);padding:18px 20px;border-radius:16px;background:var(--cta);color:#1a1205;box-shadow:0 6px 18px rgba(245,158,11,.42);letter-spacing:.02em}
+.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(245,158,11,.4)}
+
+/* ===== トップ画面の絵と番号 ===== */
+.intro{display:flex;gap:22px;align-items:center;margin-top:20px}
+.phone-img{position:relative;width:300px;flex:0 0 300px}
+.phone-img img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 10px 30px rgba(43,38,32,.22)}
+.mk{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--cta);color:#1a1205;font-weight:800;font-size:15px;line-height:28px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:0}
+.legend li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.legend .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--cta);font-weight:800;font-size:13px;line-height:24px;text-align:center;margin-top:1px}
+.legend b{display:block;font-size:15px}
+@media (max-width:600px){.intro{flex-direction:column}.phone-img{width:min(300px,78vw);flex-basis:auto}}
+
+/* ===== ホーム画面に追加 ===== */
+.sanote{border:2px solid var(--cta);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:#fffbeb;font-size:14px}
+.sanote p{margin:0 0 8px}
+.sanote[hidden]{display:none}
+.sabtn{font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;border:0;background:var(--cta);color:#1a1205;cursor:pointer}
+.sadone{margin-left:10px;color:var(--sub);font-weight:700}
+.tabs{display:flex;gap:8px;margin:10px 0 12px}
+.tab{flex:1;padding:11px;border-radius:10px;border:1px solid #cfccc4;background:var(--card);color:var(--sub);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pn[hidden]{display:none}
+.addimg{display:block;width:100%;height:auto;margin:6px auto 0}
+
+/* ===== 機能の見本 ===== */
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 12px;margin-top:20px;align-items:start}
+.ttl{display:table;margin:0 auto 8px;text-align:center;font-weight:800;font-size:clamp(11px,3vw,17px);background:#fff;border:1px solid var(--cta);border-radius:999px;padding:2px 10px;line-height:1.4;white-space:nowrap}
+.mpi{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px rgba(43,38,32,.2)}
+.mcap{text-align:center;font-size:12px;color:var(--sub);margin-top:6px;line-height:1.45}
+.feat{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.feat li{background:var(--card);border-radius:12px;padding:12px 14px}
+.feat li b{color:#b45309}
+footer{margin-top:40px;text-align:center;font-size:13px;color:var(--sub)}
+footer a{color:var(--sub);margin:0 8px}
+.ver{margin-left:.8em;font-size:.85em;color:#a8a29a}
+/* ===== T-search の帯（ホームページと同じ。左の T-SEARCH でホームへ戻る） ===== */
+.tsb{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e4e3de}
+.tsb-in{max-width:1080px;margin:0 auto;padding:16px 24px;display:flex;align-items:center}
+.tsb a{display:flex;align-items:flex-end;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:.8;padding-bottom:4px;border-bottom:1px solid #888780}
+.tsb .t{color:#aa003e;font-size:30px}
+.tsb .s{color:#2c2c2a;font-size:17px;letter-spacing:.22em;margin-left:.034em;margin-right:-.22em}
+@media (max-width:600px){.tsb-in{padding:10px 14px}.tsb .t{font-size:24px}.tsb .s{font-size:13px;letter-spacing:.18em;margin-right:-.18em}}
+</style>
+</head>
+<body>
+<header class="tsb"><div class="tsb-in"><a href="https://t-search.github.io/" aria-label="T-search のホームへ"><span class="t">T</span><span class="s">-SEARCH</span></a></div></header>
+<main>
+<section class="hero">
+  <div class="brand">
+    <img src="icon-192.png" alt="Pick Pon">
+    <div class="bt"><span class="bn">Pick Pon</span><h1>イベント幹事応援アプリ</h1></div>
+  </div>
+  <p class="lead">組み分け・席決めから会費の集金確認まで<br>幹事さんの仕事をまとめてお手伝いします</p>
+</section>
+
+<h2 class="h2box">Pick Ponの紹介</h2>
+<div class="intro">
+  <div class="phone-img">
+    <img src="img/intro-home.webp" alt="Pick Pon のトップ画面" width="800" height="1559">
+    <span class="mk" style="left:4.1%;top:24.0%">1</span>
+    <span class="mk" style="left:4.1%;top:45.8%">2</span>
+    <span class="mk" style="left:4.1%;top:64.9%">3</span>
+    <span class="mk" style="left:4.1%;top:81.4%">4</span>
+    <span class="mk" style="left:4.1%;top:93.9%">5</span>
+  </div>
+  <ol class="legend">
+    <li><span class="n">1</span><div><b>リスト</b>ゴルフ仲間・同期会など、グループごとにメンバーを登録しておけます</div></li>
+    <li><span class="n">2</span><div><b>イベント</b>日付と参加者を決めて、組み分けや会費の集金を管理します</div></li>
+    <li><span class="n">3</span><div><b>カンタン組み分け</b>リストを使わずに、その場ですぐ組み分けできます</div></li>
+    <li><span class="n">4</span><div><b>カンタンビンゴ</b>1〜75の数字を引くだけのビンゴ用の抽選機です</div></li>
+    <li><span class="n">5</span><div><b>操作ガイド</b>詳しい使い方はこちら</div></li>
+  </ol>
+</div>
+<div style="margin-top:26px"><a class="btn" href="./index.html?from=intro">アプリを開いて使ってみる（無料）</a></div>
+
+<h2 class="h2box">ホーム画面に追加する</h2>
+<!-- ホーム画面のアプリの中でこのページを開いているときだけ出す案内 -->
+<div class="sanote" id="saNote" hidden>
+  <p><b>いまはホーム画面のアプリの中で、このページを開いています。</b>この画面からはホーム画面に追加できません。</p>
+  <p>下のボタンでこのページのアドレスをコピーし、iPhone は Safari、Android は Chrome のアドレス欄に貼り付けて開いてから、追加してください。</p>
+  <button type="button" class="sabtn" id="saCopy">このページのアドレスをコピー</button>
+  <span class="sadone" id="saDone" hidden>コピーしました</span>
+</div>
+<p class="note">データはお使いのスマートフォンの中に保存されます。ホーム画面に追加して、そこから開いてください。</p>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-p="p-ios">iPhone</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="p-and">Android</button>
+</div>
+<div class="pn" id="p-ios">
+  <p class="note">※ Safari で開いてください（他のブラウザでは追加できません）。</p>
+  <img class="addimg" src="img/intro-add-ios.webp" alt="iPhoneでホーム画面に追加する手順：三本線をタップ、共有を選ぶ、ホーム画面に追加、追加" width="604" height="322">
+  <p class="note" style="margin-top:8px">「ウェブアプリとして開く」は、オンのままにしてください。追加すると、ホーム画面にアイコンができます。</p>
+</div>
+<div class="pn" id="p-and" hidden>
+  <p class="note">※ Chrome で開いてください。</p>
+  <img class="addimg" src="img/intro-add-and.webp" alt="Androidでホーム画面に追加する手順：右上のメニュー、ホーム画面に追加、追加" width="604" height="322">
+  <p class="note" style="margin-top:8px">「アプリをインストール」と出る場合は、それを選びます。追加すると、ホーム画面にアイコンができます。</p>
+</div>
+
+<h2 class="h2box">Pick Ponの機能</h2>
+<div class="samples">
+  <div><div class="ttl">グループリスト</div><img class="mpi" src="img/intro-list.webp" alt="グループリストの画面" width="330" height="560" loading="lazy"><div class="mcap">いつものメンバーを<br>グループで管理</div></div>
+  <div><div class="ttl">イベント詳細</div><img class="mpi" src="img/intro-event.webp" alt="イベント詳細の画面" width="330" height="560" loading="lazy"><div class="mcap">参加者を<br>タップで選ぶ</div></div>
+  <div><div class="ttl">組み分け</div><img class="mpi" src="img/intro-setup.webp" alt="組み分けの設定画面" width="330" height="560" loading="lazy"><div class="mcap">組数・人数と<br>決め方を選ぶ</div></div>
+  <div><div class="ttl">ガラポン</div><img class="mpi" src="img/intro-garapon.webp" alt="ガラポンで組を決める画面" width="330" height="560" loading="lazy"><div class="mcap">一人ずつ<br>ガラポンで抽選</div></div>
+  <div><div class="ttl">あみだくじ</div><img class="mpi" src="img/intro-amida.webp" alt="あみだくじで組を決める画面" width="330" height="560" loading="lazy"><div class="mcap">ルーレットや<br>幹事さんお任せも</div></div>
+  <div><div class="ttl">組み分け結果</div><img class="mpi" src="img/intro-result.webp" alt="組み分け結果の画面" width="330" height="560" loading="lazy"><div class="mcap">コピーして<br>LINEなどで共有</div></div>
+  <div><div class="ttl">会計確認</div><img class="mpi" src="img/intro-fee.webp" alt="会計確認の画面" width="330" height="560" loading="lazy"><div class="mcap">会費の集金を<br>ひと目で確認</div></div>
+  <div><div class="ttl">カンタンビンゴ</div><img class="mpi" src="img/intro-bingo.webp" alt="カンタンビンゴの画面" width="330" height="560" loading="lazy"><div class="mcap">効果音つきの<br>ビンゴ抽選機</div></div>
+  <div><div class="ttl">操作ガイド</div><img class="mpi" src="img/intro-guide.webp" alt="操作ガイドの画面" width="330" height="560" loading="lazy"><div class="mcap">使い方は<br>アプリの中で確認</div></div>
+</div>
+
+<h2 class="h2box">プレミアム機能（近日販売）</h2>
+<ul class="feat">
+  <li><b>名簿の写真読み取り</b><br>紙の名簿を撮った写真から名前を読み取って、まとめてリストに加えられます。</li>
+</ul>
+<p class="note" style="margin-top:10px">販売開始まで、もうしばらくお待ちください。基本の機能はすべて無料でお使いいただけます。</p>
+
+<p class="note" style="margin-top:24px">データは、お使いのスマートフォンの中に保存されます。機種変更の前には、トップ画面の「データを保存」でバックアップを取ってください。</p>
+<footer>
+  <a href="tokushoho.html">特定商取引法に基づく表記</a><a href="terms.html">利用規約・プライバシー</a>
+  <p>© T-search<span class="ver">ver 2026.12.07</span></p>
+</footer>
+</main>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  function show(id){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===id?'true':'false')});
+    document.querySelectorAll('.pn').forEach(function(p){p.hidden=(p.id!==id)});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.p)})});
+  if(/Android/i.test(navigator.userAgent)) show('p-and');
+})();
+/* ホーム画面のアプリの中で開いているときだけ、Safari/Chrome で開き直す案内を出す */
+(function(){
+  var sa=false;
+  try{ sa = (window.navigator.standalone===true) || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches; }catch(e){}
+  var box=document.getElementById('saNote'); if(!box||!sa) return;
+  box.hidden=false;
+  var url=location.origin+location.pathname;
+  document.getElementById('saCopy').addEventListener('click',function(){
+    var done=function(){ document.getElementById('saDone').hidden=false; };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ window.prompt('このアドレスをコピーしてください',url); }); }
+    else { window.prompt('このアドレスをコピーしてください',url); }
+  });
+})();
+</script>
+</body>
+</html>
