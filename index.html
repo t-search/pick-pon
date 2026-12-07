@@ -376,6 +376,9 @@
   #gpBall.out { animation: gpOut 0.5s ease-out; }
   @keyframes gpOut { from { transform: translate(19px, -10px) scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
   /* カンタンビンゴ */
+  #bingoLock { margin: -10px 0 18px; padding: 10px 14px; background: var(--card); border-radius: 12px; font-size: 14px; }
+  #bingoLock[hidden] { display: none; }
+  #bingoLock .link { display: block; margin-top: 4px; padding: 0; font-size: 14px; }
   #bingoMarks { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; margin: 0 0 18px; } /* ガラポンの真下にそろえる */
   .bgHead { display: flex; align-items: center; justify-content: space-between; }
   #btnDrawSound[hidden] { display: none; }
@@ -680,6 +683,7 @@
     <div id="topMarks"></div>
     <div class="topHead">カンタンビンゴ</div>
     <div id="bingoMarks"><button id="btnBingo" class="tm" type="button" aria-label="カンタンビンゴを開く"><span class="ic" id="bgIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse cx="32" cy="59" rx="25" ry="3.5" fill="#000" opacity=".25"/><path d="M8 46 L8 56 Q32 63 56 56 L56 46 Z" fill="#1d1d1d"/><ellipse cx="32" cy="46" rx="24" ry="5" fill="#3a3a3a"/><path d="M12 40 L12 45 Q32 50 52 45 L52 40 Z" fill="#111"/><ellipse cx="32" cy="40" rx="20" ry="4" fill="#2b2b2b"/><rect x="29.5" y="51" width="5" height="2.5" rx="1" fill="#f2b705"/><path d="M12 40 L12 22 A20 19 0 0 1 52 22 L52 40 Z" fill="#d8eef9" fill-opacity=".55"/><g><circle cx="14.5" cy="38.3" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="19.1" cy="38.3" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="23.7" cy="38.3" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="28.4" cy="38.3" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="33.0" cy="38.3" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="37.6" cy="38.3" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="42.2" cy="38.3" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="46.8" cy="38.3" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="16.7" cy="34.6" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="21.3" cy="34.6" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="25.9" cy="34.6" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="30.6" cy="34.6" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="35.2" cy="34.6" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="39.8" cy="34.6" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="44.4" cy="34.6" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="49.0" cy="34.6" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="14.5" cy="31.0" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="19.1" cy="31.0" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/><circle cx="23.7" cy="31.0" r="2.2" fill="#e5382b" stroke="#00000033" stroke-width=".4"/><circle cx="28.4" cy="31.0" r="2.2" fill="#1f7ae0" stroke="#00000033" stroke-width=".4"/><circle cx="33.0" cy="31.0" r="2.2" fill="#2fa84f" stroke="#00000033" stroke-width=".4"/><circle cx="37.6" cy="31.0" r="2.2" fill="#f2b705" stroke="#00000033" stroke-width=".4"/><circle cx="42.2" cy="31.0" r="2.2" fill="#7b47d1" stroke="#00000033" stroke-width=".4"/><circle cx="46.8" cy="31.0" r="2.2" fill="#f57c1f" stroke="#00000033" stroke-width=".4"/></g><path d="M12 40 L12 22 A20 19 0 0 1 52 22 L52 40" fill="none" stroke="#7aa9c2" stroke-width="1.6"/><path d="M17 30 L17 22 Q18 12 27 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg></span><span class="lb">ビンゴ</span></button></div>
+    <div id="bingoLock" hidden>カンタンビンゴは<b>プレミアム機能</b>です。<button id="btnBingoPrem" class="link" type="button">プレミアムについて見る</button></div>
     <button id="btnGuide" type="button">操作ガイド</button>
     <button id="btnPremium" type="button">プレミアム</button>
     <div class="dataRow">
@@ -710,7 +714,7 @@
     <div class="pageTitle">プレミアム</div>
     <div class="gCard" id="premOn" hidden>
       <h3>プレミアムは有効です</h3>
-      <p>「名簿の画像から読み込む」が使えます。</p>
+      <p>「名簿の画像から読み込む」と「カンタンビンゴ」が使えます。</p>
       <p class="gSub">プレミアムキー</p>
       <div class="premKey" id="premKey"></div>
       <p class="premLeft" id="premLeft"></p>
@@ -720,8 +724,10 @@
     <div id="premOff" hidden>
       <div class="gCard first">
         <h3>名簿の画像から読み込む</h3>
-        <p>紙の名簿を撮った写真から、名前を読み取ってグループやメンバーリストに加えられます。</p>
-        <ul><li>買い切り 500円</li><li>1か月に50回まで読み込めます</li></ul>
+        <p>紙の名簿を撮った写真から、名前を読み取ってグループやメンバーリストに加えられます（1か月に50回まで）。</p>
+        <h3>カンタンビンゴ</h3>
+        <p>ビンゴの数字（1〜75）を、効果音つきのビンゴマシンで1つずつ引けます。</p>
+        <ul><li>買い切り 500円（2つの機能が使えます）</li></ul>
         <div class="premWait" id="premWait" hidden>お支払いの確認中です。支払いが済んでいれば、まもなく有効になります。<button id="btnPremClaim" class="link" type="button">確認する</button></div>
         <button id="btnPremBuy" class="primary" type="button">購入する（500円）</button>
         <p class="premNote">支払いページ（Stripe）が開きます。支払いが済んだら Pick Pon に戻ってください。自動で有効になります。</p>
@@ -744,7 +750,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07i</div>
+    <div class="appVer">ver 2026.12.07j</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -2033,7 +2039,8 @@
     { t: 'データの保存と復元', b:
       '<p>トップの「データを保存」で、全部のデータを1つのファイルに保存できます。機種変更や、万一データが消えたときは「データを復元」でそのファイルを読み込みます。</p>' +
       '<p>ときどき保存しておくと安心です。</p>' },
-    { t: 'カンタンビンゴ', b:
+    { t: 'カンタンビンゴ' + (PREMIUM_ON ? '（プレミアム機能）' : ''), b:
+      (PREMIUM_ON ? '<p><b>プレミアム機能</b>です。使うには、プレミアムキーの購入が必要です（「名簿の画像から読み込む」と同じキーで使えます）。</p>' : '') +
       '<p>トップの「カンタンビンゴ」のビンゴのマークを押すと、ビンゴの数字（1〜75）を1つずつ引けます。「スタート」を押すとビンゴマシンが動いて数字が出ます。出た番号は下の表に色が付きます。</p>' +
       '<p>ビンゴカードは市販のものを使ってください。効果音は右上のスピーカーのマークで、鳴らす・鳴らさないを切り替えられます（組み分けのガラポン・あみだくじ・ルーレットと共通）。アプリを閉じても出た番号は残ります。終わったら「オールクリア」で消します。</p>' },
     { t: 'カンタン組み分け（イベントにしない）', b:
@@ -3328,7 +3335,11 @@
       setTimeout(function () { dr.push(pick); saveData(); bgSpinning = false; renderBingo(); }, 500);
     }, BG_MS);
   }
-  $('btnBingo').addEventListener('click', function () { bingoOpen = true; go(); });
+  $('btnBingo').addEventListener('click', function () {
+    if (PREMIUM_ON && !premKey()) { $('bingoLock').hidden = false; return; } // プレミアム機能：キーがなければ案内だけ
+    bingoOpen = true; go();
+  });
+  $('btnBingoPrem').addEventListener('click', function () { $('bingoLock').hidden = true; premOpen = true; go(); });
   $('btnBingoBack').addEventListener('click', function () { bingoOpen = false; go(); });
   $('btnBingoSpin').addEventListener('click', spinBingo);
   $('btnBingoSound').addEventListener('click', function () { data.bingo.sound = !data.bingo.sound; saveData(); renderBingo(); if (data.bingo.sound) sndStart(); });
@@ -3632,7 +3643,10 @@
       show = sessionStorage.getItem('ppFromIntro') === '1';
     } catch (e) {}
     var bar = document.getElementById('introBack');
-    if (!bar || !show) return;
+    // Safari・Chrome で開いているときはブラウザの「戻る」があるので出さない。ホーム画面のアプリの中（戻るボタンがない）で開いたときだけ出す
+    var sa = false;
+    try { sa = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
+    if (!bar || !show || !sa) return;
     bar.hidden = false;
     document.getElementById('introBackClose').addEventListener('click', function () {
       bar.hidden = true;
