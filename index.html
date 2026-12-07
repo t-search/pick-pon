@@ -750,7 +750,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07j</div>
+    <div class="appVer">ver 2026.12.07k</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -1948,8 +1948,8 @@
   // ---- プレミアム（名簿の画像から読み込む）：Stripe で購入 → Worker がキーを発行 ----
   // 購入の流れ：受付番号(ref)を作って支払いページへ渡す → 支払いが済むと Stripe が Worker に知らせ、Worker がキーを作る
   // → アプリに戻ったら、受付番号でキーを受け取る（iPhone では支払いページが別の画面で開くため、こうして受け渡す）
-  var PREMIUM_ON = false; // プレミアムの販売を始めるまで false（ボタンを出さず、名簿読み込みはキーなしで使える）
-  var PAY_URL = 'https://buy.stripe.com/test_00w3cn2Tw78H87V8KNd7q00'; // テスト用の支払いページ（本番に切り替えるときに差し替え）
+  var PREMIUM_ON = true;  // プレミアムの販売を始めるまで false（ボタンを出さず、名簿読み込みはキーなしで使える）
+  var PAY_URL = 'https://buy.stripe.com/eVqbIT1QxbGeeds9n15wI00'; // 本番の支払いページ（Stripe）
   function premKey() { return (data.premium && data.premium.key) || ''; }
   function newRef() {
     var A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', s = '', b = new Uint8Array(24);
