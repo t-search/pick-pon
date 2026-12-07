@@ -633,6 +633,8 @@
   /* プレミアム */
   #btnPremium { width: 100%; margin-top: 10px; background: #fff; color: var(--green); border-color: var(--line); }
   #btnPremium:active { background: var(--sel); }
+  .legalLinks { text-align: center; font-size: 13px; margin: 18px 0 8px; }
+  .legalLinks a { color: var(--sub); margin: 0 6px; }
   .premKey { font-family: Menlo, Consolas, monospace; font-size: 18px; letter-spacing: .06em; padding: 10px 12px; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; margin: 4px 0 8px; user-select: all; -webkit-user-select: all; }
   .premLeft { font-weight: 700; }
   .premNote { font-size: 12px !important; color: var(--sub) !important; }
@@ -727,6 +729,7 @@
         <div class="fieldMsg" id="premMsg"></div>
       </div>
     </div>
+    <p class="legalLinks"><a href="tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>　<a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a></p>
   </section>
 
   <!-- ガイド -->
@@ -735,7 +738,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07f</div>
+    <div class="appVer">ver 2026.12.07g</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -2008,6 +2011,7 @@
     { t: '名簿の画像から読み込む（プレミアム機能）', b:
       '<p>グループの編集やメンバーリストの「名簿の画像から読み込む」で、紙の名簿を撮った写真から名前を読み取れます。人数の多い名簿も、1人ずつ打ち込まずに作れます。</p>' +
       '<p><b>プレミアム機能</b>です。使うには、プレミアムキーの購入が必要です。</p>' +
+      (PREMIUM_ON ? '' : '<!--') + '<p>トップの「プレミアム」で「購入する（500円）」を押し、表示される支払いページでお支払いください。支払いが終わって Pick Pon に戻ると、プレミアムキーが自動で表示されます。キーはメモしておき、機種変更などのときは「キーをお持ちの方」に入れて「登録」してください。</p>' + (PREMIUM_ON ? '' : '-->') + // 販売を始めるまでは買い方を出さない
       '<ul><li>名簿は真上から、字が大きく写るように撮ってください</li><li>読み取った名前は「編集」で直し、「追加」で1人ずつ加えます。いらない名前は「削除」</li><li>すでにいる人は「所属済み」「登録済み」と表示され、重ねて登録されません</li><li>1回に読み込めるのは100人までです</li></ul>' },
     { t: '組み分けのしかた', b:
       '<p>参加者を3人以上にして「組み分け」を押し、組数と各組の人数を決めてから、決め方を選びます。</p>' +
