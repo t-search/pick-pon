@@ -735,7 +735,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07d</div>
+    <div class="appVer">ver 2026.12.07e</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3326,7 +3326,7 @@
   $('btnAmSound').addEventListener('click', function () { data.bingo.sound = !data.bingo.sound; saveData(); paintSpk($('btnAmSound')); if (data.bingo.sound) sndStart(); });
   $('btnDrawSound').addEventListener('click', function () { data.bingo.sound = !data.bingo.sound; saveData(); paintSpk($('btnDrawSound')); if (data.bingo.sound) sndStart(); });
   $('btnBingoReset').addEventListener('click', function () {
-    if (!window.confirm('出た番号を全部消して（オールクリア）、最初からにしますか？')) return;
+    if (!window.confirm('やり直しますか？')) return;
     data.bingo.drawn = []; saveData();
     $('bgBall').setAttribute('visibility', 'hidden');
     renderBingo();
