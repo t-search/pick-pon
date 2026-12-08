@@ -625,6 +625,8 @@
   .rosterList button:active { background: var(--sel); }
   .rosterList button:disabled { opacity: 0.4; }
   .rosterList button.del { color: var(--warn); }
+  .guideFoot { display: flex; justify-content: center; gap: 12px; margin: 22px 0 6px; } /* ガイド最下部：戻る・上へ */
+  .guideFoot button.link { min-width: 110px; }
   .appVer { text-align: center; margin: 18px 0 4px; font-size: 11px; color: var(--sub); letter-spacing: .04em; } /* 版番号：直すたびに更新（同じ日は b, c…） */
   /* イベントの確定 */
   #fixBox { margin-top: 16px; }
@@ -749,8 +751,12 @@
     <button id="btnGuideBack" class="link" type="button">← 戻る</button>
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
+    <div class="guideFoot">
+      <button id="btnGuideBack2" class="link" type="button">← 戻る</button>
+      <button id="btnGuideTop" class="link" type="button">↑ 上へ</button>
+    </div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.08</div>
+    <div class="appVer">ver 2026.12.08b</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3368,6 +3374,9 @@
   // アプリに戻ってきたとき（支払いページから戻ったときなど）に、キーを受け取る
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') claimPremium(true); });
   $('btnGuideBack').addEventListener('click', function () { guideOpen = false; go(); });
+  // ガイド最下部の「← 戻る」は上の「← 戻る」と同じ。「↑ 上へ」はガイドの先頭まで戻す
+  $('btnGuideBack2').addEventListener('click', function () { guideOpen = false; go(); });
+  $('btnGuideTop').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('btnHistoryBack').addEventListener('click', function () { histOpen = false; go(); });
   $('btnGroups').addEventListener('click', function () { groupsOpen = true; go(); });
   $('btnPeople').addEventListener('click', function () { peopleOpen = true; go(); });
