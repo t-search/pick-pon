@@ -750,7 +750,7 @@
     <div class="pageTitle">Pick Pon ガイド</div>
     <div id="guideList"></div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.07k</div>
+    <div class="appVer">ver 2026.12.08</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3163,10 +3163,11 @@
     var blob = new Blob([text], { type: 'application/json' });
     var fname = 'pickpon-' + today() + '.json';
     // スマホは共有の画面（「ファイルに保存」・AirDrop・メールなど）を出す。できないときはダウンロード
+    // タイトルを渡すと iOS の「ファイルに保存」で名前だけの余分なテキストができるため、ファイルだけを渡す
     try {
       var file = new File([blob], fname, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Pick Pon のデータ' }).then(function () { toast('保存しました'); }).catch(function () {});
+        navigator.share({ files: [file] }).then(function () { toast('保存しました'); }).catch(function () {});
         return;
       }
     } catch (e) {}
