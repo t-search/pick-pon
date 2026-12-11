@@ -211,8 +211,7 @@
   #guestList button:active { background: var(--sel); }
   #viewList button.addGroup { margin-bottom: 10px; }
   #listEmpty, #histEmpty { margin-top: 0; }
-  #viewHistory .topHead { margin-top: 18px; }
-  #viewHistory .pageTitle + .topHead { margin-top: 4px; }
+  #histTitle { margin-top: 24px; }
   #btnPeople, #btnGuide { margin-top: 10px; } /* 見出しのすぐ下のボタンは上をあけない（どの見出しも同じ間隔） */
   #peopleList { list-style: none; margin: 0; padding: 0; }
   #peopleList li { margin-bottom: 8px; }
@@ -770,7 +769,7 @@
       <button id="btnGuideTop" class="link" type="button">↑ 上へ</button>
     </div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.11</div>
+    <div class="appVer">ver 2026.12.11b</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -804,11 +803,10 @@
   <!-- イベント履歴 -->
   <section id="viewHistory" hidden>
     <button id="btnHistoryBack" class="link" type="button">← 戻る</button>
-    <div class="pageTitle">イベント予定/イベント履歴</div>
-    <div class="topHead">イベント予定</div>
+    <div class="pageTitle">イベント予定</div>
     <div id="listEmpty" class="sub" hidden>予定はありません</div>
     <ul id="eventList"></ul>
-    <div class="topHead">イベント履歴</div>
+    <div class="pageTitle" id="histTitle">イベント履歴</div>
     <div id="histEmpty" class="sub" hidden>履歴はありません</div>
     <ul id="histList"></ul>
   </section>
