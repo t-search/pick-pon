@@ -769,7 +769,7 @@
       <button id="btnGuideTop" class="link" type="button">↑ 上へ</button>
     </div>
     <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-    <div class="appVer">ver 2026.12.13</div>
+    <div class="appVer">ver 2026.12.21</div>
   </section>
 
   <!-- メンバーリスト -->
@@ -3205,7 +3205,7 @@
     saveData();
     var text = JSON.stringify(data, null, 1);
     var blob = new Blob([text], { type: 'application/json' });
-    var fname = 'pickpon-' + today() + '.json';
+    var fname = 'pickpon-backup.json';   // 日付なしの決まった名前（2026-12-21）。同じ場所に保存すれば上書きで済む
     // スマホは共有の画面（「ファイルに保存」・AirDrop・メールなど）を出す。できないときはダウンロード
     // タイトルを渡すと iOS の「ファイルに保存」で名前だけの余分なテキストができるため、ファイルだけを渡す
     try {
